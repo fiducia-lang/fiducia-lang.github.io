@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-bdcd430c.js";
+            window.path_to_searchindex_js = "searchindex-45ab121b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3472a583.js"></script>
@@ -243,7 +243,7 @@ non-zero if any check fails, or if <code>verifyta</code> answered fewer queries 
 (a refused licence, a crash).</p>
 </li>
 </ol>
-<p>With <code>-o</code>, the report ends in one line per part with the tools’ own
+<p>With <code>-o</code>, each part’s rows are followed by one line with the tools’ own
 figures. For C contracts:</p>
 <pre><code class="language-text">verify contracts  demo: datadiode  result: PASS  files: 3  functions: 9  goals: 110/110  assumed: 9  external: 6
 </code></pre>
@@ -290,7 +290,7 @@ keeps feeding a device, and handled as seL4 handles it: a raise sets
 (<code>irq_N_masked</code>) until the driver acks it with <code>irq!N</code>, so the device
 raises again only after the ack. What the device delivers comes from the
 driver’s contracts (see
-<a href="https://fiducia-lang.github.io/docs/book/ffi/contracts.html">Contracts</a>).
+<a href="https://fiducia-lang.github.io/docs/lang-spec/ffi/contracts.html">Contracts</a>).
 The device always has a move unless a driver never takes or never acks its
 IRQ, so <code>A[] not deadlock</code> states that no driver is stuck on its IRQ. A receiver stuck
 on a buffered channel while others run is not a deadlock: the lost-wake-up

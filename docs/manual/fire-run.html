@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-bdcd430c.js";
+            window.path_to_searchindex_js = "searchindex-45ab121b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3472a583.js"></script>
@@ -207,8 +207,10 @@ fire clean [PROJECT_DIR]
 <li>Reads <code>fire.toml</code> and resolves the source directory (<code>project.src</code>).</li>
 <li>Builds the image with <code>fic &lt;src&gt; --board &lt;board&gt; --build-profile &lt;profile&gt;</code>,
 with the toolchain from <code>[run.target]</code> or the environment, and the
-model with <code>fic &lt;src&gt; --emit=xta</code>. Each is skipped when it is newer
-than every source file and <code>fire.toml</code> (<code>✓ image up to date</code>).</li>
+model with <code>fic &lt;src&gt; --emit=xta</code>. The image is skipped when it is
+newer than every source file and <code>fire.toml</code>, the model when it is
+newer than every source file (<code>✓ image up to date: …</code>,
+<code>✓ model up to date: …</code>).</li>
 <li><code>fire run</code> only: launches <code>qemu-system-aarch64</code> with the <code>[run] args</code>,
 <code>{img}</code> replaced by the image’s path.</li>
 </ol>
@@ -241,7 +243,7 @@ and the values patched into each PD.</p>
 <tr><th>Symptom</th><th>Likely cause / fix</th></tr>
 </thead>
 <tbody>
-<tr><td><code>could not read .../fire.toml</code></td><td><code>PROJECT_DIR</code> has no manifest: pass the project directory, not the repository root.</td></tr>
+<tr><td><code>no fire.toml in ...</code></td><td><code>PROJECT_DIR</code> has no manifest: pass the project directory, not the repository root.</td></tr>
 <tr><td><code>Could not read MICROKIT_SDK environment variable</code></td><td>Set <code>$MICROKIT_SDK</code> or <code>[run.target] sdk</code>. Likewise for <code>GCC</code> and <code>LD</code>.</td></tr>
 <tr><td><code>board path '...' does not exist</code></td><td><code>[run.target] board</code> / <code>profile</code> is not a directory under <code>&lt;sdk&gt;/board/</code>.</td></tr>
 <tr><td><code>failed to launch fic</code></td><td>Put <code>fic</code> beside <code>fire</code> or on <code>PATH</code>, or set <code>$FIRE_FIC</code>.</td></tr>

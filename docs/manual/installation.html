@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-bdcd430c.js";
+            window.path_to_searchindex_js = "searchindex-45ab121b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3472a583.js"></script>
@@ -238,13 +238,10 @@ settings:</p>
 <p>Resolution and type errors are not shown in the editor yet; <code>fic --check</code>
 and <code>fire build</code> report them.</p>
 <h2 id="building-from-source"><a class="header" href="#building-from-source">Building from source</a></h2>
-<blockquote>
-<p>ℹ️ The source repository is private while the language is under
-development; building from source currently requires collaborator
-access.</p>
-</blockquote>
+<p>Building needs Rust 1.92 or newer.</p>
 <pre><code class="language-bash">git clone https://github.com/fiducia-lang/fic
 cd fic
+rustup target add aarch64-unknown-none   # fic's build compiles its PD runtime for it
 cargo install --path .       # fic
 cargo install --path fire    # fire
 cargo install --path fic-lsp # fic-lsp
@@ -306,9 +303,10 @@ which <code>fic</code> uses to read the contracts. For Pancake, <code>fire verif
 <tr><td><code>LIBCLANG_PATH</code></td><td><code>fic</code>, with C imports</td><td>Directory holding libclang, if it is not found on its own.</td></tr>
 <tr><td><code>CAKE_ML</code></td><td>image builds with <code>.pnk</code> imports</td><td>The CakeML compiler binary.</td></tr>
 <tr><td><code>FRAMAC</code></td><td><code>fic</code> and <code>fire verify</code>, with ACSL imports</td><td>The <code>frama-c</code> binary (falls back to <code>PATH</code>).</td></tr>
-<tr><td><code>FIC_ACSL_PLUGIN</code></td><td><code>fic</code>, with ACSL imports</td><td>A <code>fic-acsl</code> plugin build that is not installed into Frama-C.</td></tr>
+<tr><td><code>FIC_ACSL_PLUGIN</code></td><td><code>fic</code> and <code>fire verify</code>, with ACSL imports</td><td>A <code>fic-acsl</code> plugin build that is not installed into Frama-C.</td></tr>
 <tr><td><code>VERIFYTA</code></td><td><code>fire verify</code></td><td>The <code>verifyta</code> binary (falls back to <code>PATH</code>).</td></tr>
 <tr><td><code>PANCAKE2VIPER</code></td><td><code>fire verify</code>, with <code>.pnk</code> imports</td><td>The <code>pancake2viper</code> binary (falls back to <code>PATH</code>).</td></tr>
+<tr><td><code>PANCAKE2VIPER_CAKE</code></td><td><code>fire verify</code>, with <code>.pnk</code> imports</td><td>The CakeML compiler <code>pancake2viper</code> runs, passed to it as <code>CAKE_ML</code>, when it must differ from the one that builds images.</td></tr>
 <tr><td><code>FIRE_FIC</code></td><td><code>fire</code></td><td>The <code>fic</code> binary <code>fire</code> runs (falls back to the <code>fic</code> beside <code>fire</code>, then <code>PATH</code>).</td></tr>
 </tbody>
 </table>

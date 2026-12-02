@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-bdcd430c.js";
+            window.path_to_searchindex_js = "searchindex-45ab121b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3472a583.js"></script>
@@ -291,13 +291,10 @@ settings:</p>
 <p>Resolution and type errors are not shown in the editor yet; <code>fic --check</code>
 and <code>fire build</code> report them.</p>
 <h2 id="building-from-source"><a class="header" href="#building-from-source">Building from source</a></h2>
-<blockquote>
-<p>ℹ️ The source repository is private while the language is under
-development; building from source currently requires collaborator
-access.</p>
-</blockquote>
+<p>Building needs Rust 1.92 or newer.</p>
 <pre><code class="language-bash">git clone https://github.com/fiducia-lang/fic
 cd fic
+rustup target add aarch64-unknown-none   # fic's build compiles its PD runtime for it
 cargo install --path .       # fic
 cargo install --path fire    # fire
 cargo install --path fic-lsp # fic-lsp
@@ -359,9 +356,10 @@ which <code>fic</code> uses to read the contracts. For Pancake, <code>fire verif
 <tr><td><code>LIBCLANG_PATH</code></td><td><code>fic</code>, with C imports</td><td>Directory holding libclang, if it is not found on its own.</td></tr>
 <tr><td><code>CAKE_ML</code></td><td>image builds with <code>.pnk</code> imports</td><td>The CakeML compiler binary.</td></tr>
 <tr><td><code>FRAMAC</code></td><td><code>fic</code> and <code>fire verify</code>, with ACSL imports</td><td>The <code>frama-c</code> binary (falls back to <code>PATH</code>).</td></tr>
-<tr><td><code>FIC_ACSL_PLUGIN</code></td><td><code>fic</code>, with ACSL imports</td><td>A <code>fic-acsl</code> plugin build that is not installed into Frama-C.</td></tr>
+<tr><td><code>FIC_ACSL_PLUGIN</code></td><td><code>fic</code> and <code>fire verify</code>, with ACSL imports</td><td>A <code>fic-acsl</code> plugin build that is not installed into Frama-C.</td></tr>
 <tr><td><code>VERIFYTA</code></td><td><code>fire verify</code></td><td>The <code>verifyta</code> binary (falls back to <code>PATH</code>).</td></tr>
 <tr><td><code>PANCAKE2VIPER</code></td><td><code>fire verify</code>, with <code>.pnk</code> imports</td><td>The <code>pancake2viper</code> binary (falls back to <code>PATH</code>).</td></tr>
+<tr><td><code>PANCAKE2VIPER_CAKE</code></td><td><code>fire verify</code>, with <code>.pnk</code> imports</td><td>The CakeML compiler <code>pancake2viper</code> runs, passed to it as <code>CAKE_ML</code>, when it must differ from the one that builds images.</td></tr>
 <tr><td><code>FIRE_FIC</code></td><td><code>fire</code></td><td>The <code>fic</code> binary <code>fire</code> runs (falls back to the <code>fic</code> beside <code>fire</code>, then <code>PATH</code>).</td></tr>
 </tbody>
 </table>
@@ -791,7 +789,7 @@ the commands’ options.</li>
 project, locates the sources, and says how <code>fire build</code> and <code>fire run</code>
 build and launch the image and how <code>fire verify</code> runs its verifiers.</p>
 <h2 id="example"><a class="header" href="#example">Example</a></h2>
-<p><code>demo/pingpong/fire.toml</code>:</p>
+<p>Based on <code>demo/pingpong/fire.toml</code>:</p>
 <pre><code class="language-toml">[project]
 name = "pingpong"      # output stem: build/pingpong.img, build/pingpong.xta
 src  = "."             # the .fis/.fi files, relative to this file
@@ -836,6 +834,7 @@ args = ["-wp-rte", "-wp-prover", "qed"]
 </table>
 </div>
 <h2 id="run--how-to-launch"><a class="header" href="#run--how-to-launch"><code>[run]</code> — how to launch</a></h2>
+<p><code>[run]</code> and <code>[run.target]</code> are required, also by <code>fire verify</code>.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -866,6 +865,9 @@ args = ["-wp-rte", "-wp-prover", "qed"]
 <p><code>sdk</code>, <code>gcc</code> and <code>ld</code>, when set, override the environment for the <code>fic</code>
 that <code>fire</code> runs, which pins a toolchain per project.</p>
 <h2 id="verifymodel_checker--the-model-checker"><a class="header" href="#verifymodel_checker--the-model-checker"><code>[verify.model_checker]</code> — the model checker</a></h2>
+<p>The <code>[verify]</code> tables are optional, but with any of them present
+<code>[verify.model_checker]</code> is required; without them <code>fire verify</code> finds
+<code>verifyta</code> through <code>$VERIFYTA</code> or <code>PATH</code> and has no code verifier.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -891,7 +893,7 @@ a project has contracts in a language with no entry.</p>
 <tr><td><code>language</code></td><td>yes</td><td><code>"c"</code>: Frama-C’s WP plugin proves the ACSL. <code>"pnk"</code>: <code>pancake2viper</code> proves the Pancake contracts.</td></tr>
 <tr><td><code>path</code></td><td>no</td><td>The binary. Falls back to <code>$FRAMAC</code> / <code>$PANCAKE2VIPER</code>, then <code>frama-c</code> / <code>pancake2viper</code> on <code>PATH</code>.</td></tr>
 <tr><td><code>args</code></td><td>no</td><td>Extra flags, after the verifier’s own arguments.</td></tr>
-<tr><td><code>assume</code></td><td>no</td><td>C only: functions Frama-C does not prove. WP skips each (<code>-wp-skip-fct</code>) and its callers use its contract as given; <code>fire verify</code> lists them on an <code>ASSUMED</code> row. A name that no file sent to Frama-C defines is an error. E.g. <code>["virtio_net_rx", "virtio_net_tx"]</code>, a device driver’s entry points.</td></tr>
+<tr><td><code>assume</code></td><td>no</td><td>C only (an error on a <code>"pnk"</code> entry): functions Frama-C does not prove. WP skips each (<code>-wp-skip-fct</code>) and its callers use its contract as given; <code>fire verify</code> lists them on an <code>ASSUMED</code> row. A name that no file sent to Frama-C defines is an error. E.g. <code>["virtio_net_rx", "virtio_net_tx"]</code>, a device driver’s entry points.</td></tr>
 </tbody>
 </table>
 </div>
@@ -923,8 +925,10 @@ fire clean [PROJECT_DIR]
 <li>Reads <code>fire.toml</code> and resolves the source directory (<code>project.src</code>).</li>
 <li>Builds the image with <code>fic &lt;src&gt; --board &lt;board&gt; --build-profile &lt;profile&gt;</code>,
 with the toolchain from <code>[run.target]</code> or the environment, and the
-model with <code>fic &lt;src&gt; --emit=xta</code>. Each is skipped when it is newer
-than every source file and <code>fire.toml</code> (<code>✓ image up to date</code>).</li>
+model with <code>fic &lt;src&gt; --emit=xta</code>. The image is skipped when it is
+newer than every source file and <code>fire.toml</code>, the model when it is
+newer than every source file (<code>✓ image up to date: …</code>,
+<code>✓ model up to date: …</code>).</li>
 <li><code>fire run</code> only: launches <code>qemu-system-aarch64</code> with the <code>[run] args</code>,
 <code>{img}</code> replaced by the image’s path.</li>
 </ol>
@@ -957,7 +961,7 @@ and the values patched into each PD.</p>
 <tr><th>Symptom</th><th>Likely cause / fix</th></tr>
 </thead>
 <tbody>
-<tr><td><code>could not read .../fire.toml</code></td><td><code>PROJECT_DIR</code> has no manifest: pass the project directory, not the repository root.</td></tr>
+<tr><td><code>no fire.toml in ...</code></td><td><code>PROJECT_DIR</code> has no manifest: pass the project directory, not the repository root.</td></tr>
 <tr><td><code>Could not read MICROKIT_SDK environment variable</code></td><td>Set <code>$MICROKIT_SDK</code> or <code>[run.target] sdk</code>. Likewise for <code>GCC</code> and <code>LD</code>.</td></tr>
 <tr><td><code>board path '...' does not exist</code></td><td><code>[run.target] board</code> / <code>profile</code> is not a directory under <code>&lt;sdk&gt;/board/</code>.</td></tr>
 <tr><td><code>failed to launch fic</code></td><td>Put <code>fic</code> beside <code>fire</code> or on <code>PATH</code>, or set <code>$FIRE_FIC</code>.</td></tr>
@@ -1031,7 +1035,7 @@ non-zero if any check fails, or if <code>verifyta</code> answered fewer queries 
 (a refused licence, a crash).</p>
 </li>
 </ol>
-<p>With <code>-o</code>, the report ends in one line per part with the tools’ own
+<p>With <code>-o</code>, each part’s rows are followed by one line with the tools’ own
 figures. For C contracts:</p>
 <pre><code class="language-text">verify contracts  demo: datadiode  result: PASS  files: 3  functions: 9  goals: 110/110  assumed: 9  external: 6
 </code></pre>
@@ -1078,7 +1082,7 @@ keeps feeding a device, and handled as seL4 handles it: a raise sets
 (<code>irq_N_masked</code>) until the driver acks it with <code>irq!N</code>, so the device
 raises again only after the ack. What the device delivers comes from the
 driver’s contracts (see
-<a href="https://fiducia-lang.github.io/docs/book/ffi/contracts.html">Contracts</a>).
+<a href="https://fiducia-lang.github.io/docs/lang-spec/ffi/contracts.html">Contracts</a>).
 The device always has a move unless a driver never takes or never acks its
 IRQ, so <code>A[] not deadlock</code> states that no driver is stuck on its IRQ. A receiver stuck
 on a buffered channel while others run is not a deadlock: the lost-wake-up
@@ -1261,7 +1265,7 @@ error, so it is safe to use in scripts and CI.</p>
 <p>Design vocabulary used across the fic issues, the papers and the compiler
 source. Use these terms in new issues, PRs and docs.</p>
 <p><strong>orchestration</strong> — the generated per-PD code that owns the event loop
-and all communication: the <code>init()</code>/<code>notified()</code> bodies, channel
+and all communication: the <code>init()</code>/<code>notified()</code>/<code>protected()</code> bodies, channel
 dispatch, and every <code>microkit_*</code>/<code>seL4_*</code> call, lowered from the <code>.fi</code>
 process algebra via the Ccfg. Matches the <code>Orchestration</code> IR type
 (<code>src/ccfg/system.rs</code>, one per PD) and <code>src/ast/process.rs</code>’s own framing
@@ -1284,7 +1288,8 @@ and an event, both the typed AST’s nodes. All semantic lowering happens once, 
 are emitters over it.</p>
 <p><strong>emitter</strong> — any backend that walks the Ccfg and produces target text
 (XTA, C). The second half of the <em>lower once / emit many</em>
-split, matching <code>src/emit/</code> and the <code>--emit=</code> flags. The invariant
+split, matching <code>src/c_backend/</code>, <code>src/xta_backend/</code> and the <code>--emit=</code>
+flags. The invariant
 with teeth: emitters make syntax decisions only — if a backend needs
 semantic information the Ccfg does not carry, fix the IR, not the
 backend.</p>
