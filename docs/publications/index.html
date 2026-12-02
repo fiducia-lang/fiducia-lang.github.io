@@ -36,10 +36,28 @@
 
     <article class="card" style="padding: 28px; max-width: 880px">
       <div class="meta mono muted" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 12px">
-        <span class="tag tag-publication">Paper</span><span>Under submission</span>
+        <span class="tag tag-publication">Paper</span><span>30 Nov 2026 · arXiv:2611.40661 · cs.PL</span>
       </div>
-      <h3 style="font-size: 21px; line-height: 1.3; margin-bottom: 14px">CoreFi: A Core Calculus for Embedded Systems with Bounded Shared-Memory Channels</h3>
-      <p>A CSP-derived calculus whose channels behave as embedded practice requires: a full buffer drops, an empty one blocks. Components orchestrate communication and computation events, and are composed by the kernel's scheduling rule, instantiated on seL4 Microkit. Every well-formed system is deadlock-free and deterministic.</p>
+      <h3 style="font-size: 21px; line-height: 1.3; margin-bottom: 6px"><a href="https://arxiv.org/abs/2611.40661" style="color: inherit">CoreFi: A Core Calculus for Embedded Systems with Bounded Shared-Memory Channels</a></h3>
+      <p style="margin-bottom: 14px; color: var(--text)">Yan Liu and Alex Potanin</p>
+      <p>A CSP-derived calculus whose channels behave as embedded practice requires: a full buffer drops, an empty one blocks. Components orchestrate communication and computation events, and are composed by the kernel's scheduling rule, instantiated on seL4 Microkit. Every well-formed system is deadlock-free and deterministic. The formalisation and the proofs are in Lean 4.</p>
+      <p style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px">
+        <a class="btn btn-primary btn-sm" href="https://arxiv.org/abs/2611.40661">arXiv</a>
+        <a class="btn btn-secondary btn-sm" href="https://arxiv.org/pdf/2611.40661">PDF</a>
+        <a class="btn btn-secondary btn-sm" href="https://github.com/fiducia-lang/fidus">Lean 4 proofs</a>
+        <a class="btn btn-secondary btn-sm" href="../../blog/corefi-arxiv.html">Announcement</a>
+      </p>
+    </article>
+
+    <article class="card" style="padding: 28px; max-width: 880px; margin-top: 16px">
+      <div class="meta mono muted" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 12px">
+        <span class="tag tag-publication">Mechanisation</span><span>Open source · Lean 4 · Apache 2.0</span>
+      </div>
+      <h3 style="font-size: 21px; line-height: 1.3; margin-bottom: 14px"><a href="https://github.com/fiducia-lang/fidus" style="color: inherit">fidus: the Lean 4 formalisation of Fiducia</a></h3>
+      <p>CoreFi's syntax, local and global semantics and well-formedness, with machine-checked proofs of preservation, deadlock freedom and determinism on seL4 Microkit. It also covers Microkit's scheduling and notifications, the control-flow graph fic compiles to, and the ring buffer of fic's runtime. The development has no <code>sorry</code>, and its main theorems depend only on Lean's standard axioms.</p>
+      <p style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px">
+        <a class="btn btn-primary btn-sm" href="https://github.com/fiducia-lang/fidus">GitHub</a>
+      </p>
     </article>
   </main>
 
