@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-56d6923d.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -218,9 +218,9 @@ perms       ::= string_literal             -- 'r', 'rw', 'rx', 'rwx', 'x', 'wx'
 cached      ::= bool_literal               -- default: true
 </code></pre>
 <p>A <em>mapping declaration</em> installs a <code>MemoryRegion</code> into the PD’s address
-space. The mapping’s name derives the auto-emitted setvar symbols
-(<code>&lt;mapping&gt;_vaddr</code>, <code>_paddr</code>, <code>_size</code>) patched into the PD’s ELF — see
-<a href="init-process.html">Boot Initialisation</a>.</p>
+space. The mapping’s name derives the symbols the generated C defines for
+it (<code>&lt;mapping&gt;_vaddr</code>, <code>_size</code>, and <code>_paddr</code> where it is read) — see
+<a href="init-process.html#mapping-symbols">Boot Initialisation</a>.</p>
 <h3 id="fields"><a class="header" href="#fields">Fields</a></h3>
 <ul>
 <li><strong>Security label</strong> — <code>High</code> or <code>Low</code> prefix, default <code>Low</code>. A mapping’s
@@ -231,7 +231,7 @@ below.</li>
 one region can have multiple mappings under different names.</li>
 <li><strong>Region</strong> — the <code>MemoryRegion</code> declared in the <code>.fis</code> file.</li>
 <li><strong>Vaddr</strong> (optional) — pin the mapping at a specific virtual address. If
-omitted, the loader allocates one. Hex literal.</li>
+omitted, <code>fic</code> allocates one. Hex literal.</li>
 <li><strong>Permissions</strong> — a quoted string of <code>r</code>/<code>w</code>/<code>x</code> characters. Order and
 case are insensitive: <code>"rw"</code> and <code>"WR"</code> are equivalent. Write-only is
 rejected; at least <code>r</code> or <code>x</code> must be present. The accepted set is

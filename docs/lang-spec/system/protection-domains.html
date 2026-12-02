@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-56d6923d.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -240,12 +240,13 @@ ProtectionDomain simulate(50);
 ProtectionDomain monitor(120, 0, 200, 1000);  // priority 120, IRQ 0, 200 µs / 1 ms
 </code></pre>
 <h2 id="system-composition"><a class="header" href="#system-composition">System composition</a></h2>
-<p>A <code>.fis</code> file ends with a <code>System = ...</code> clause that names the PDs to
-include, joined by the interleave operator <code>|||</code>, the only composition. Every PD referenced in <code>System</code> must be declared above:</p>
+<p>A <code>.fis</code> file may hold a <code>System = ...</code> clause that names its PDs, joined
+by the interleave operator <code>|||</code>, the only composition. The clause is
+optional, and every PD it names must be declared:</p>
 <pre><code class="language-text">System = eth_outer ||| dd ||| eth_inner ||| simulate;
 </code></pre>
-<p>PDs declared but omitted from <code>System</code> are dead code and currently produce
-no error; this may tighten in a future revision.</p>
+<p>The clause is checked for undeclared names only: every declared PD is built,
+whether or not <code>System</code> lists it.</p>
 
                     </main>
 

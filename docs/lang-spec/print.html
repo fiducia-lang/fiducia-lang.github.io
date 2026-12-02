@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-56d6923d.js";
+            window.path_to_searchindex_js = "searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-95c1b5de.js"></script>
+        <script src="toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -232,7 +232,8 @@ template and each foreign function’s contract stands for its body, so
 that queries about the whole system (deadlock freedom, ordering,
 reachability) can be model-checked.</li>
 </ul>
-<p>The same checks run whichever output is asked for. Running the model checker
+<p>Parsing, name resolution, typing, tail recursion and entry-point binding
+run for every output; <code>fic --check</code> runs every check. Running the model checker
 and the code verifiers, and building and launching the image, are covered by
 the <a href="https://fiducia-lang.github.io/docs/manual/">manual</a>; this reference
 covers the language those tools read.</p>
@@ -260,7 +261,7 @@ Domains</strong></a> and
 </ul>
 <p><strong>Program (<code>.fi</code>) items</strong></p>
 <ul>
-<li><a href="#imports-and-mappings"><strong>Imports and Mappings</strong></a>, <a href="#boot-initialisation-the-microkitinit-process-and-auto-setvars"><strong>Boot
+<li><a href="#imports-and-mappings"><strong>Imports and Mappings</strong></a>, <a href="#boot-initialisation-the-microkitinit-process-and-mapping-symbols"><strong>Boot
 Initialisation</strong></a> and <a href="#variable-declarations"><strong>Variable
 Declarations</strong></a> — what a <code>.fi</code> brings in
 and declares before its events and processes.</li>
@@ -303,7 +304,7 @@ lattice over regions and mappings.</li>
 — the same conventions as the Rust Reference.</li>
 <li>Examples render in <code>text</code> blocks; Fiducia is not Rust, and <code>text</code> keeps
 mdBook’s syntax-highlight neutral.</li>
-<li>Keywords and identifiers are written with backticks in prose (<code>Event</code>,
+<li>Keywords and identifiers are written with backticks in prose (<code>evt</code>,
 <code>eth.send_frame</code>) and as bare tokens inside grammar productions.</li>
 <li>An em-dash (—) separates parenthetical asides, matching the existing
 module-doc style.</li>
@@ -367,7 +368,7 @@ as the lexer does.</p>
 <h2 id="inline-references"><a class="header" href="#inline-references">Inline references</a></h2>
 <ul>
 <li>A <em>non-terminal</em> in prose is written in italics (e.g. <em>event</em>, <em>process</em>).</li>
-<li>A <em>literal token</em> in prose is written in backticks (e.g. <code>Event</code>, <code>-&gt;</code>).</li>
+<li>A <em>literal token</em> in prose is written in backticks (e.g. <code>evt</code>, <code>-&gt;</code>).</li>
 <li>A <em>type-level</em> reference into the AST uses backticks plus the Rust path
 fragment when it disambiguates (<code>Event::CPEvent</code>,
 <code>Process::Choice { branches, default }</code>).</li>
@@ -601,7 +602,8 @@ unless <code>-o</code> says so:</p>
 </thead>
 <tbody>
 <tr><td><code>include/gen/types.h</code></td><td><code>fic</code>, <code>--check</code> included</td><td>the data layer as C: structs with <code>_Static_assert</code> layout checks, constants</td></tr>
-<tr><td><code>include/gen/types.pnk</code></td><td>the same, when a program imports Pancake</td><td>the same constants and structs for Pancake</td></tr>
+<tr><td><code>include/gen/types.pnk</code></td><td>the same, when a program imports Pancake</td><td>the same constants for Pancake</td></tr>
+<tr><td><code>include/gen/mem.h</code></td><td>the same, when a program imports C</td><td>the memory routines of a PD’s runtime, with their contracts</td></tr>
 <tr><td><code>build/</code></td><td><code>--emit=c</code>, <code>fire build</code></td><td>the generated C (<code>build/gen/</code>), the image and the UPPAAL model</td></tr>
 <tr><td><code>&lt;dir&gt;.xta</code>, <code>&lt;dir&gt;.dot</code></td><td><code>fic --emit=xta</code>, <code>--emit=dot</code></td><td>the UPPAAL model and the topology graph, named after the project directory <code>&lt;dir&gt;</code></td></tr>
 </tbody>
@@ -626,7 +628,7 @@ ConstDecl  ::= 'const' ident ':' Type '=' Expr ';'
 <p>The <em>data layer</em> is the system-wide vocabulary of payload struct types
 and layout constants. It is shared by every protection domain — and,
 through generated type headers, by the external low-level
-implementations (C, Rust, Pancake) too, so the model and the code agree
+implementations (C, Pancake) too, so the model and the code agree
 on one definition. It lives as flat, top-level items in the <code>.fis</code> file:
 like the rest of the system description, declarations are visible to
 every <code>.fi</code> program with no import ceremony.</p>
@@ -637,7 +639,7 @@ struct Packet {
     payload: byte[PACKET_BUFFER_SIZE];  // fixed-capacity buffer
 }
 
-const RING_BYTES: int = 64 * sizeof(Packet);
+const RING_BYTES: uint = 64 * sizeof(Packet);
 </code></pre>
 <h2 id="structs"><a class="header" href="#structs">Structs</a></h2>
 <ul>
@@ -692,7 +694,7 @@ boolean values; integer-family types take integers).</li>
 other type, for its locals and body variables, and so do the C and
 Pancake files it imports.</p>
 <p><code>fic</code> writes the structs and constants to <code>include/gen/types.h</code> (and, for
-Pancake, <code>include/gen/types.pnk</code>), included as <code>"gen/types.h"</code> with
+Pancake, the constants to <code>include/gen/types.pnk</code>), included as <code>"gen/types.h"</code> with
 <code>&lt;project&gt;/include</code> on the include path.</p>
 <h2 id="global-state"><a class="header" href="#global-state">Global state</a></h2>
 <p>The data layer declares <em>types and constants</em>, not mutable state. A
@@ -705,7 +707,7 @@ flow. A shared scalar is a typed slot of a declared region — never an
 ambient global.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="memory-region-declarations"><a class="header" href="#memory-region-declarations">Memory Region Declarations</a></h1>
-<pre><code class="language-text">MemoryRegionDecl ::= SecurityLabel? 'MemoryRegion' ident '(' size (',' page_size)? (',' phys_addr)? ')' ';'
+<pre><code class="language-text">MemoryRegionDecl ::= SecurityLabel? 'MemoryRegion' ident '(' size (',' page_size?)? (',' phys_addr)? ')' ';'
 size             ::= hex
 page_size        ::= hex      // '0x1000' (4 KiB) | '0x200000' (2 MiB)
 phys_addr        ::= hex
@@ -742,7 +744,7 @@ rather than allocating one.</li>
 <p>The label, if present, comes <strong>before</strong> the <code>MemoryRegion</code> keyword. Omitting
 it is equivalent to writing <code>Low</code>:</p>
 <pre><code class="language-text">MemoryRegion ring_buffer_outer(0x1000, 0x1000);          // Low (default)
-Low MemoryRegion eth0(0x10000, 0x10000, 0x5b040000);     // explicit Low
+Low MemoryRegion eth0(0x10000, 0x1000, 0x5b040000);      // explicit Low
 High MemoryRegion ring_buffer_inner(0x1000, 0x1000);     // High
 High MemoryRegion eth_clk(0x1000, 0x1000, 0x5b200000);   // High MMIO
 </code></pre>
@@ -770,8 +772,8 @@ MemoryRegion packet_buffer_outer(0x200000, 0x200000);
 // Memory-mapped device (4 KiB MMIO, fixed physical address).
 Low MemoryRegion eth_outer_register(0x1000, 0x1000, 0xf000000);
 
-// 64 KiB device register window.
-Low MemoryRegion eth0(0x10000, 0x10000, 0x5b040000);
+// 64 KiB device register window, in 4 KiB pages.
+Low MemoryRegion eth0(0x10000, 0x1000, 0x5b040000);
 
 // High-side region (a `Low` mapping of it is rejected by the
 // information-flow check).
@@ -838,12 +840,13 @@ ProtectionDomain simulate(50);
 ProtectionDomain monitor(120, 0, 200, 1000);  // priority 120, IRQ 0, 200 µs / 1 ms
 </code></pre>
 <h2 id="system-composition"><a class="header" href="#system-composition">System composition</a></h2>
-<p>A <code>.fis</code> file ends with a <code>System = ...</code> clause that names the PDs to
-include, joined by the interleave operator <code>|||</code>, the only composition. Every PD referenced in <code>System</code> must be declared above:</p>
+<p>A <code>.fis</code> file may hold a <code>System = ...</code> clause that names its PDs, joined
+by the interleave operator <code>|||</code>, the only composition. The clause is
+optional, and every PD it names must be declared:</p>
 <pre><code class="language-text">System = eth_outer ||| dd ||| eth_inner ||| simulate;
 </code></pre>
-<p>PDs declared but omitted from <code>System</code> are dead code and currently produce
-no error; this may tighten in a future revision.</p>
+<p>The clause is checked for undeclared names only: every declared PD is built,
+whether or not <code>System</code> lists it.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="channel-declarations"><a class="header" href="#channel-declarations">Channel Declarations</a></h1>
 <pre><code class="language-text">ChannelDecl       ::= SyncChannelDecl | AsyncChannelDecl
@@ -979,7 +982,8 @@ Sync Chan&lt;Req&gt; ask = client --&gt; server;
 
 // client.fi
 evt fill: r = mk.req_make();
-proc Init() { fill -&gt; ask!r -&gt; Skip; }
+@bind(microkit.notified)
+proc Notified() { fill -&gt; ask!r -&gt; Skip; }
 
 // server.fi
 @bind(microkit.protected)
@@ -1011,14 +1015,15 @@ to link.</p>
 for the inline event grammar and <a href="#process-definitions">Process Definitions</a>
 for how channel events sit in a process expression.</p>
 <h2 id="wf2-and-bidirectional-channels"><a class="header" href="#wf2-and-bidirectional-channels">WF2 and bidirectional channels</a></h2>
-<p><code>fic</code> requires the channel dependency graph to be acyclic (WF2): a PD that
+<p><code>fic</code> checks that the channel dependency graph is acyclic (WF2): a PD that
 receives from another waits for it, and a cycle is a circular wait. A
 bidirectional channel adds the edge in both directions, so every <code>&lt;-&gt;</code>
-channel fails the check unless <code>--allow-wf2-cycles</code> is given (or
-<code>allow_wf2_cycles = true</code> in <code>fire.toml</code>), which defers deadlock-freedom to
-an external authority such as <code>fire verify</code>. The demos <code>pingpong</code> and
-<code>pingpongpan</code> use <code>&lt;-&gt;</code> this way. See <a href="#wf2-the-channel-dependency-graph-is-acyclic">Well-Formedness</a>
-for the check and its error.</p>
+channel is a cycle. <code>fic --check</code> and the image build warn on one and still
+build; <code>--allow-wf2-cycles</code> (or <code>allow_wf2_cycles = true</code> in <code>fire.toml</code>)
+silences the warning, deferring deadlock-freedom to an external authority
+such as <code>fire verify</code>. The other <code>--emit</code> modes do not run WF2. The demos
+<code>pingpong</code> and <code>pingpongpan</code> use <code>&lt;-&gt;</code> this way. See <a href="#wf2-the-channel-dependency-graph-is-acyclic">Well-Formedness</a>
+for the check and its warning.</p>
 <h2 id="limitations"><a class="header" href="#limitations">Limitations</a></h2>
 <ul>
 <li>The <code>Sync</code> modifier rejects bidirectional <code>&lt;-&gt;</code> syntactically; sync
@@ -1064,9 +1069,9 @@ perms       ::= string_literal             -- 'r', 'rw', 'rx', 'rwx', 'x', 'wx'
 cached      ::= bool_literal               -- default: true
 </code></pre>
 <p>A <em>mapping declaration</em> installs a <code>MemoryRegion</code> into the PD’s address
-space. The mapping’s name derives the auto-emitted setvar symbols
-(<code>&lt;mapping&gt;_vaddr</code>, <code>_paddr</code>, <code>_size</code>) patched into the PD’s ELF — see
-<a href="#boot-initialisation-the-microkitinit-process-and-auto-setvars">Boot Initialisation</a>.</p>
+space. The mapping’s name derives the symbols the generated C defines for
+it (<code>&lt;mapping&gt;_vaddr</code>, <code>_size</code>, and <code>_paddr</code> where it is read) — see
+<a href="#mapping-symbols">Boot Initialisation</a>.</p>
 <h3 id="fields-3"><a class="header" href="#fields-3">Fields</a></h3>
 <ul>
 <li><strong>Security label</strong> — <code>High</code> or <code>Low</code> prefix, default <code>Low</code>. A mapping’s
@@ -1077,7 +1082,7 @@ below.</li>
 one region can have multiple mappings under different names.</li>
 <li><strong>Region</strong> — the <code>MemoryRegion</code> declared in the <code>.fis</code> file.</li>
 <li><strong>Vaddr</strong> (optional) — pin the mapping at a specific virtual address. If
-omitted, the loader allocates one. Hex literal.</li>
+omitted, <code>fic</code> allocates one. Hex literal.</li>
 <li><strong>Permissions</strong> — a quoted string of <code>r</code>/<code>w</code>/<code>x</code> characters. Order and
 case are insensitive: <code>"rw"</code> and <code>"WR"</code> are equivalent. Write-only is
 rejected; at least <code>r</code> or <code>x</code> must be present. The accepted set is
@@ -1143,17 +1148,17 @@ is rejected.</li>
 <li>Mapping names are unique within the same <code>.fi</code> file.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="boot-initialisation-the-microkitinit-process-and-auto-setvars"><a class="header" href="#boot-initialisation-the-microkitinit-process-and-auto-setvars">Boot Initialisation: the <code>microkit.init</code> Process and Auto-Setvars</a></h1>
+<h1 id="boot-initialisation-the-microkitinit-process-and-mapping-symbols"><a class="header" href="#boot-initialisation-the-microkitinit-process-and-mapping-symbols">Boot Initialisation: the <code>microkit.init</code> Process and Mapping Symbols</a></h1>
 <p>Boot-time behaviour of a protection domain is expressed in two ways:</p>
 <ol>
 <li><strong>Address binding</strong> is automatic: every <a href="#imports-and-mappings"><code>Mapping</code></a>
-exports its addresses to the imported C / Pancake implementation through
-a <em>naming convention</em> (the <code>setvar</code> mechanism below). No syntax is
-required.</li>
+exports its addresses to the imported C implementation through a
+<em>naming convention</em> (the <a href="#mapping-symbols">mapping symbols</a> below). No
+syntax is required.</li>
 <li><strong>Boot-time logic</strong> is modelled by an ordinary
 <a href="#process-definitions">process</a> bound to the platform’s boot entry point
 with <code>@bind(microkit.init)</code> — the model-level counterpart of Microkit’s
-<code>void init(void)</code> entrypoint, which the imported source file implements.</li>
+<code>void init(void)</code> entrypoint, which <code>fic</code> generates.</li>
 </ol>
 <h2 id="the-boot-process"><a class="header" href="#the-boot-process">The boot process</a></h2>
 <p>The boot process is the one annotated <code>@bind(microkit.init)</code>. Its <em>name</em>
@@ -1166,7 +1171,7 @@ proc Init() {
 </code></pre>
 <p>Microkit calls the PD’s entrypoint exactly once, before any event is
 delivered, so the bound process <strong>must not</strong> contain channel receives or
-IRQ awaits. When it terminates (<code>Skip</code>), control falls through to the
+IRQ awaits; <code>fic</code> does not check this. When it terminates (<code>Skip</code>), control falls through to the
 <a href="#process-definitions"><code>@bind(microkit.notified)</code></a> event loop — exactly as
 the generated C <code>init()</code> runs the boot body and then arms <code>notified()</code>.</p>
 <p>A <code>@bind(microkit.init)</code> process is <strong>mandatory</strong> for every PD that has a
@@ -1178,56 +1183,46 @@ optional). A PD with no boot work still declares a no-op:</p>
 <pre><code class="language-text">@bind(microkit.init)
 proc Init() { Skip; }
 </code></pre>
-<p>The <code>@bind(microkit.notified)</code> process, in turn, must be receive-headed if it
-receives at all;
-see <a href="#annotations-bind">Annotations</a>. Both are checked
-in every mode, <code>--emit=xta</code> included; see
+<p>The <code>@bind(microkit.notified)</code> process, in turn, should be receive-headed if it
+receives at all (a warning otherwise);
+see <a href="#annotations-bind">Annotations</a>. That both are bound
+is checked in every mode, <code>--emit=xta</code> included; see
 <a href="#entry-points">Entry Points</a>.</p>
-<h2 id="auto-emitted-setvars"><a class="header" href="#auto-emitted-setvars">Auto-emitted setvars</a></h2>
-<p>For every mapping named <code>m</code>, the compiler emits <code>setvar</code> candidates for
-three ELF symbols:</p>
+<h2 id="mapping-symbols"><a class="header" href="#mapping-symbols">Mapping symbols</a></h2>
+<p>For every mapping named <code>m</code>, the generated C of the protection domain has
+these symbols:</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Symbol</th><th>Patched with</th></tr>
+<tr><th>Symbol</th><th>Type</th><th>Value</th></tr>
 </thead>
 <tbody>
-<tr><td><code>m_vaddr</code></td><td>Virtual address where the mapping was installed.</td></tr>
-<tr><td><code>m_paddr</code></td><td>Physical address of the backing region. Always linked: if the region was declared without an explicit <code>phys_addr</code>, the kernel fills it at boot.</td></tr>
-<tr><td><code>m_size</code></td><td>Region size in bytes.</td></tr>
+<tr><td><code>m_vaddr</code></td><td><code>uintptr_t</code></td><td>Virtual address of the mapping, defined with the address <code>fic</code> laid out (or the one pinned).</td></tr>
+<tr><td><code>m_size</code></td><td><code>uint64_t</code></td><td>Region size in bytes, defined with its value.</td></tr>
+<tr><td><code>m_paddr</code></td><td><code>uintptr_t</code></td><td>Physical address of the backing region. Declared only in a PD whose program reads <code>m.paddr</code>, and patched by the Microkit loader (a <code>setvar</code> in the SDF) before the PD starts.</td></tr>
 </tbody>
 </table>
 </div>
-<p>Before image generation (<code>--emit=img</code>), candidates whose symbol is not
-declared in the PD’s compiled ELF are dropped — the implementation only
-receives the symbols it declares. The Microkit loader patches the
-surviving symbols before the PD starts.</p>
+<p><code>fic</code> defines them; the imported C declares the ones it uses <code>extern</code>:</p>
 <pre><code class="language-text">import "include/eth.h" as eth;
 
 Low Mapping ring_buffer(ring_buffer_outer, "rw");
 Low Mapping packet_buffer(packet_buffer_outer, "rw");
 </code></pre>
-<pre><code class="language-c">/* src/eth.c — declared symbols are patched by the loader */
-uintptr_t ring_buffer_vaddr;    /* ← ring_buffer.vaddr  */
-uintptr_t ring_buffer_paddr;    /* ← ring_buffer.paddr  */
-uintptr_t packet_buffer_vaddr;  /* ← packet_buffer.vaddr */
-/* packet_buffer_size not declared → no setvar emitted   */
+<pre><code class="language-c">/* src/eth.c: defined by the generated C, not here */
+extern uintptr_t ring_buffer_vaddr;    /* ring_buffer.vaddr   */
+extern uintptr_t packet_buffer_vaddr;  /* packet_buffer.vaddr */
+extern uint64_t  packet_buffer_size;
 </code></pre>
 <p>Pick mapping names so that <code>&lt;mapping&gt;_vaddr</code> matches the symbol your
-implementation uses.</p>
-<h3 id="derived-values"><a class="header" href="#derived-values">Derived values</a></h3>
-<p><code>setvar</code> only supports literal-substitution patching: it cannot
-evaluate arithmetic. Values derived from a mapping address (for
-example, an offset into a ring buffer) are computed at runtime inside
-the implementation’s <code>init</code> function.</p>
+implementation uses. A channel’s buffer region has no such symbols: only
+<code>fic</code>’s runtime reaches it.</p>
 <h2 id="validation-3"><a class="header" href="#validation-3">Validation</a></h2>
 <ul>
 <li>Mapping names must be unique within a PD (checked by name
-resolution); this also guarantees the derived setvar symbols are
-unique.</li>
-<li><code>m_paddr</code> is always linked: when the underlying <code>MemoryRegion</code> has an
-explicit physical address that value is patched in, otherwise the
-kernel assigns one at boot.</li>
+resolution); this also guarantees the derived symbols are unique.</li>
+<li><code>m_paddr</code> exists only where <code>m.paddr</code> is read: see
+<a href="#a-mappings-addresses">A mapping’s addresses</a>.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="variable-declarations"><a class="header" href="#variable-declarations">Variable Declarations</a></h1>
@@ -1241,8 +1236,8 @@ the only shape supported today; an initialiser (<code>ident: Type = expr;</code>
 reserved but not yet parsed.</p>
 <blockquote>
 <p>🚧 <em>Initialiser syntax (<code>= expr</code>) is reserved but unparsed. For now,
-initialise locals from inside the body, and globals from the imported
-source’s <code>init()</code> function (see <a href="#boot-initialisation-the-microkitinit-process-and-auto-setvars">Boot Initialisation</a>).</em></p>
+initialise locals from inside the body, and globals in an event run by
+the <code>@bind(microkit.init)</code> process (see <a href="#boot-initialisation-the-microkitinit-process-and-mapping-symbols">Boot Initialisation</a>).</em></p>
 </blockquote>
 <h2 id="scopes"><a class="header" href="#scopes">Scopes</a></h2>
 <p>Variables can appear in three positions inside a <code>.fi</code> file:</p>
@@ -1256,7 +1251,7 @@ or the closing <code>}</code>).</li>
 <li><strong>Process variable</strong> — inside a <a href="#process-definitions">process body</a>: a
 parameter (<code>proc Drain(pkt: Slot)</code>, read-only, in scope for the whole
 body), a declaration <code>x: T;</code> (in scope for the rest of its sequence),
-or a receive binder <code>c?x</code> on a buffered channel (in scope for the rest
+or a receive binder <code>c?x</code> on a message-passing channel (in scope for the rest
 of its prefix).</li>
 </ul>
 <p>A name in a body is looked up among that body’s own variables first,
@@ -1304,9 +1299,9 @@ last_irq_ts: uint64;
 
 // Local declarations inside an event body.
 evt handle_packet.|size: int|: {
-    local_buf: uint8[64];     // local
-    ok: bool;                 // local
-    local_buf = eth.alloc();  // assignment uses globals/locals/carriers
+    local_buf: int;               // local
+    ok: bool;                     // local
+    local_buf = eth.alloc(size);  // assignment uses globals/locals/carriers
 }
 </code></pre>
 <h2 id="validation-4"><a class="header" href="#validation-4">Validation</a></h2>
@@ -1330,7 +1325,8 @@ top level of a <code>.fi</code> file using the <code>evt</code> keyword. Process
 it by name on the left of a prefix (<code>my_event -&gt; ...</code>).</p>
 <p><code>evt</code> declarations and <code>proc</code> definitions may appear in any order in a
 <code>.fi</code> file: a process can use an event declared below it.</p>
-<p>Computation events are one of three event kinds in CoreFi (paper §4.2);
+<p>Computation events are one of three event kinds in CoreFi
+(<a href="https://arxiv.org/abs/2611.40661">paper</a> §4.2);
 the other two — <em>channel events</em> (<code>c?x</code> / <code>c!e</code>, or <code>c?</code> / <code>c!</code>) and <em>hardware-interrupt
 events</em> (<code>irq?N</code> / <code>irq!N</code>) — are inline atoms that appear in process
 bodies and have no top-level declaration.</p>
@@ -1340,9 +1336,9 @@ assignments and external calls, plus optional carrier parameters. The
 block executes as a single transition in the labelled-transition system —
 processes can prefix on it (<code>my_event -&gt; ...</code>) but cannot observe it
 mid-flight.</p>
-<p>Names follow <code>snake_case</code> and start with a lowercase letter. This both
-signals intent and lets the parser disambiguate between a computation
-event reference and a sub-process reference (which uses <code>UpperCamelCase</code>).</p>
+<p>Names follow <code>snake_case</code> by convention, which sets a computation event
+reference apart from a sub-process reference (<code>UpperCamelCase</code>, with
+parentheses). The parser accepts any identifier as an event name.</p>
 <h3 id="body"><a class="header" href="#body">Body</a></h3>
 <p>After the <code>:</code>, the body is either one <a href="#variable-declarations">statement</a>
 (a local variable declaration, an assignment, an external function call or
@@ -1399,7 +1395,7 @@ to carry mutable scratch within one invocation, declare a local variable.</p>
 <pre><code class="language-text">EventRef ::= ident ('.' ident)*
 </code></pre>
 <p>A process runs an event by naming it, followed by one <code>.ident</code> per
-carrier, written without whitespace around the dots. The identifiers are
+carrier, by convention without whitespace around the dots. The identifiers are
 the process’s own variables (a parameter, a receive binder, a declaration
 or a global), supplied in the order the event declares its carriers:</p>
 <pre><code class="language-text">evt forward.|pkt: Slot|: { ... }
@@ -1441,9 +1437,9 @@ domains. The channel name on the LHS is resolved against the <a href="#channel-d
 declarations</a> in the surrounding <code>.fis</code>.</p>
 <p>Channel events appear inline inside <a href="#process-definitions">process expressions</a>
 — they have no top-level declaration.</p>
-<p>A <a href="#channel-declarations">message-passing channel</a> carries a value; today
-that is a buffered channel (<code>via r&lt;T&gt;</code>), whose type <code>T</code> is the value’s. On
-it the receive form
+<p>A <a href="#channel-declarations">message-passing channel</a> carries a value: a
+buffered channel (<code>via r&lt;T&gt;</code>) or a <code>Sync Chan&lt;T&gt;</code>, whose type <code>T</code> is the
+value’s. On it the receive form
 <code>c?x</code> binds the incoming value to <code>x</code> for the rest of that prefix only
 (<code>c?x -&gt; P</code>): the binder is gone at the next <code>;</code>, and a referenced
 process does not see it unless it is passed as an argument
@@ -1451,7 +1447,7 @@ process does not see it unless it is passed as an argument
 of type <code>T</code>. A signalling channel is a Microkit notification, which
 carries no value: its events are <code>c?</code> and <code>c!</code>, and a value or binder on
 it is an error (<code>channel 'ball' carries no value</code>),
-as is leaving one off a buffered channel.</p>
+as is leaving one off a message-passing channel.</p>
 <h3 id="no-selective-receive"><a class="header" href="#no-selective-receive">No selective receive</a></h3>
 <p>The RHS of <code>?</code> is always a single identifier (a binder), never a value
 pattern. Traditional CSP / CSP# accepts <code>c?ACK</code> as “wait only for the
@@ -1460,7 +1456,7 @@ ever produces the matching value, conflicting with CoreFi’s deadlock-
 freedom story (paper §4.1 Wf1). The same expressiveness is recovered by
 binding then guarding:</p>
 <pre><code class="language-text">// Recommended.
-c?msg -&gt; [msg == ACK] handle_ack -&gt; Skip [] [msg == NACK] handle_nack -&gt; Skip
+c?msg -&gt; ([msg == ACK] handle_ack -&gt; Skip [] [msg == NACK] handle_nack -&gt; Skip default Skip)
 </code></pre>
 <h3 id="send-payload-style"><a class="header" href="#send-payload-style">Send-payload style</a></h3>
 <p>The RHS of <code>!</code> accepts any <code>Expr</code> — the parser does not reject a call
@@ -1515,8 +1511,8 @@ and <code>\t</code>. Any other argument is an expression of an integer type, or 
 leaves it out, so no argument may call a function: removing the <code>dbg</code> must
 not change what the event does.
 Put a <code>dbg</code> in an event that does other work, as above. An event that only
-prints does nothing in the model, and <code>fic</code> warns about it when it emits
-the model.</p>
+prints does nothing in the model, and <code>fic</code> warns about it in every mode,
+<code>--check</code> included.</p>
 <p>Each line starts with the name of the protection domain that printed it,
 then <code>: </code>, so <code>dbg("round ", rounds);</code> in <code>ping</code> prints <code>ping: round 3</code>.
 An integer prints in decimal at its full width, a signed one with its
@@ -1544,9 +1540,9 @@ ProcessExpr ::= 'Skip'
              |  'Div'
              |  Event '-&gt;' ProcessExpr
              |  '[' Guard ']' ProcessExpr
-             |  ProcessExpr ('[]' ProcessExpr)+ ('default' ProcessExpr)?
+             |  ProcessExpr ('[]' ProcessExpr)* ('default' ProcessExpr)?
              |  ProcessRef
-             |  '(' ProcessExpr (';' ProcessExpr)* ';'? ')'
+             |  '(' ProcessExpr (';' ProcessExpr)* ')'
 ProcessRef  ::= UIdent '(' (ident (',' ident)*)? ')'
 Guard       ::= Expr   -- boolean-shaped: comparison, &amp;&amp;/||/!, boolean
                         -- variable/call/field access; not arithmetic
@@ -1559,7 +1555,7 @@ declarations in the same <code>.fi</code> file are mutually visible and may refe
 each other by name.</p>
 <p><code>proc</code> definitions and <code>evt</code> declarations may appear in any order in the
 file.</p>
-<p>Following CoreFi paper §4.2, a process expression is one of:</p>
+<p>Following the CoreFi <a href="https://arxiv.org/abs/2611.40661">paper</a> §4.2, a process expression is one of:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -1578,17 +1574,19 @@ file.</p>
 </table>
 </div>
 <h2 id="naming-convention"><a class="header" href="#naming-convention">Naming convention</a></h2>
-<p>Process names use <code>UpperCamelCase</code>. This both signals intent and
-disambiguates process references from computation event references at
-parse time:</p>
+<p>Process names start with an uppercase letter (<code>UpperCamelCase</code>); the parser
+requires it. With the parentheses, this sets process references apart from
+computation event references:</p>
 <ul>
 <li><code>Reply(pkt)</code> — sub-process call (<code>UpperCamelCase</code>, parentheses required).</li>
-<li><code>send_frame.pkt</code> — computation-event reference (<code>snake_case</code>, dot carrier syntax).</li>
+<li><code>send_frame.pkt</code> — computation-event reference (<code>snake_case</code> by
+convention, dot carrier syntax).</li>
 </ul>
-<p>The disambiguation happens on the leading character of the identifier.
+<p>An uppercase name followed by <code>(</code> is a process reference; any other
+identifier before <code>-&gt;</code> is an event.
 The boot process is the one bound with <code>@bind(microkit.init)</code>; <code>Init</code> is a
 conventional name but carries no special meaning (see
-<a href="#boot-initialisation-the-microkitinit-process-and-auto-setvars">Boot Initialisation</a>).</p>
+<a href="#boot-initialisation-the-microkitinit-process-and-mapping-symbols">Boot Initialisation</a>).</p>
 <h2 id="annotations-bind"><a class="header" href="#annotations-bind">Annotations (<code>@bind</code>)</a></h2>
 <p>A process may carry a single <code>@bind(...)</code> annotation mapping it to one or
 more platform entry points, without hardcoding kernel terminology into
@@ -1606,8 +1604,8 @@ process name: the <code>microkit.init</code>-bound process becomes <code>init()<
 boot body), the <code>microkit.notified</code>-bound process becomes the
 <code>notified()</code> event loop, and a <code>microkit.protected</code>-bound process
 becomes <code>protected()</code>, which answers a <code>Sync</code> channel’s call.</li>
-<li>The process bound to <code>microkit.notified</code>, if it receives at all, must be
-<em>receive-headed</em>: every path at its head, through <code>[]</code>, the left of <code>;</code> and a helper’s body,
+<li>The process bound to <code>microkit.notified</code>, if it receives at all, should be
+<em>receive-headed</em> (a warning otherwise): every path at its head, through <code>[]</code>, the left of <code>;</code> and a helper’s body,
 begins with a receive (<code>c?x</code>) or an IRQ await (<code>irq?N</code>), with no guard
 and no <code>default</code> at the top, and no receive sits anywhere else. The
 kernel invokes it for a
@@ -1618,7 +1616,7 @@ would never return to the kernel. See
 process are <strong>mandatory</strong> for every PD with a program when targeting
 Microkit — Microkit invokes both on every PD, and the front end
 reports a PD that lacks one whatever the output (<code>--check</code>, <code>--emit=xta</code>,
-<code>--emit=c</code>, an image). See <a href="#boot-initialisation-the-microkitinit-process-and-auto-setvars">Boot Initialisation</a> and
+<code>--emit=c</code>, an image). See <a href="#boot-initialisation-the-microkitinit-process-and-mapping-symbols">Boot Initialisation</a> and
 <a href="#entry-points">Entry Points</a>. <code>microkit.protected</code> is
 optional, and bound only where a <code>Sync</code> channel ends at the PD; its
 process is receive-headed on those channels and runs to completion (see
@@ -1648,7 +1646,7 @@ rather than silently keeping the first.</li>
 <pre><code class="language-text">e -&gt; P() [] e2 -&gt; Q()            ≡ Choice([Prefix(e, P()), Prefix(e2, Q())])
 e -&gt; P() ; Q()                   ≡ (e -&gt; P()) ; Q()
 [b] e -&gt; P() [] e2 -&gt; Q()        ≡ Choice([Guard(b, Prefix(e, P())), Prefix(e2, Q())])
-p1() ; p2() [] p3()              ≡ p1() ; (p2() [] p3())
+P1() ; P2() [] P3()              ≡ P1() ; (P2() [] P3())
 [b] (e -&gt; P() [] e2 -&gt; Q())      ≡ Guard(b, Choice(...))   // outer-guard the choice
 </code></pre>
 <p>Parenthesisation cuts through: <code>(...)</code> re-enters at the top of the
@@ -1657,8 +1655,8 @@ precedence chain.</p>
 <p>Every branch of a <code>[]</code> choice must carry a <em>discriminator</em> — a
 distinguishing prefix that the surrounding environment can pattern-match
 on. The parser checks structurally and recurses into a branch’s first
-sequential item and into nested choices; deferred resolution is required
-only for <code>ProcessRef</code> (the validator follows the name).</p>
+sequential item and into nested choices; a <code>ProcessRef</code> branch is admitted
+as it is, and the name is not followed.</p>
 <p>Common discriminator shapes:</p>
 <pre><code class="language-text">e -&gt; P()                // event prefix
 [b] P()                 // guard
@@ -1697,10 +1695,11 @@ an integer literal or <code>sizeof</code> is rejected; arithmetic inside a compa
 </code></pre>
 <p>The guard applies only to the first branch.</p>
 <h2 id="recursion"><a class="header" href="#recursion">Recursion</a></h2>
-<p>A process refers to itself, or to another process, only in <em>tail
-position</em>: as the last thing it does, so the reference is a jump back to
-that process’s head and the control graph stays finite. A reference
-followed by more work is rejected:</p>
+<p>A process refers to a process that is already running (itself, or one
+that called it) only in <em>tail position</em>: as the last thing it does, so the
+reference is a jump back to that process’s head and the control graph
+stays finite. Such a reference followed by more work is rejected; a first
+call to a helper may be followed by more work:</p>
 <pre><code class="language-text">proc Notified() { ball? -&gt; Notified(); tally -&gt; Skip; }   // error: non-tail
 proc Notified() { ball? -&gt; tally -&gt; Notified(); }         // ok
 </code></pre>
@@ -1744,8 +1743,8 @@ proc Stuck() { Div; }
 <h2 id="limitations-1"><a class="header" href="#limitations-1">Limitations</a></h2>
 <ul>
 <li>Argument lists for <code>ProcessRef</code> and computation-event references are
-restricted to identifiers. Channel-receive RHS accepts identifiers <em>or</em>
-integer literals (so <code>irq?159</code> parses).</li>
+restricted to identifiers. Only <code>irq?N</code> and <code>irq!N</code> take an integer
+literal.</li>
 <li>Currently only variable declarations (<code>x: int;</code>) are permitted as inline
 body items alongside process expressions. Assignment statements and external
 calls must live in <code>evt</code> declarations. This restriction is planned to be
@@ -1775,6 +1774,7 @@ vs. logical vs. boolean sub-grammar — a boolean-<em>shaped</em> subset of
 <code>Expr</code> is what’s required in guard position (see below), not a
 different grammar.</p>
 <pre><code class="language-text">Expr    ::= Lit | ident | CExpr | 'sizeof' '(' Type ')'
+          | '(' Expr ')'                  -- grouping
           | UnOp Expr | Expr BinOp Expr
           | FieldBase '.' ident           -- field access
           | Expr 'as' Type                -- cast
@@ -1817,7 +1817,8 @@ BinOp   ::= '+' | '-' | '*' | '/' | '%'
 not a value: <code>m</code> alone is an error, and only <code>m.vaddr</code> and <code>m.paddr</code> are
 expressions, the two <a href="#a-mappings-addresses">addresses of a mapping</a>.
 Any other <code>x.f</code> is field access on a struct value (a variable, a call, or
-a chain of fields).</p>
+a chain of fields). Field access binds only to those: a unary operator
+does not apply to it directly, so write <code>!(s.ok)</code> and <code>-(s.a)</code>, not <code>!s.ok</code>.</p>
 <p>A constant subexpression is folded at compile time in the checked
 arithmetic of its type; a constant that overflows is a compile error, not
 a wrapped value.</p>
@@ -1833,8 +1834,8 @@ operator and looser than unary: <code>-x as uint</code> is <code>(-x) as uint</c
 <h2 id="call-expressions-cexpr"><a class="header" href="#call-expressions-cexpr">Call expressions (<a href="https://github.com/fiducia-lang/fic/blob/main/src/parser/expr.rs"><code>CExpr</code></a>)</a></h2>
 <pre><code class="language-text">CExpr ::= ident '.' ident '(' (Expr (',' Expr)*)? ')'
 </code></pre>
-<p>A <em>call expression</em> invokes a function defined in an imported <code>.c</code>
-file, prefixed with the import alias chosen at the
+<p>A <em>call expression</em> invokes a function exported by an imported <code>.c</code>, <code>.h</code>
+or <code>.pnk</code> file, prefixed with the import alias chosen at the
 <a href="#imports-1"><code>import</code> declaration</a>. The alias
 is <strong>required</strong> — there are no local callables in Fiducia, only
 externally-implemented functions reached through an alias.</p>
@@ -1890,7 +1891,7 @@ it.</p>
 <tr><th>Entry</th><th>Microkit’s</th><th>Runs</th></tr>
 </thead>
 <tbody>
-<tr><td><code>microkit.init</code></td><td><code>init()</code></td><td>once, when the PD boots. See <a href="#boot-initialisation-the-microkitinit-process-and-auto-setvars">Boot Initialisation</a>.</td></tr>
+<tr><td><code>microkit.init</code></td><td><code>init()</code></td><td>once, when the PD boots. See <a href="#boot-initialisation-the-microkitinit-process-and-mapping-symbols">Boot Initialisation</a>.</td></tr>
 <tr><td><code>microkit.notified</code></td><td><code>notified(channel)</code></td><td>each time the kernel notifies the PD, for a channel message or an interrupt.</td></tr>
 <tr><td><code>microkit.protected</code></td><td><code>protected(channel, msginfo)</code></td><td>each time a lower-priority PD calls it on a <code>Sync</code> channel; the caller waits until it returns.</td></tr>
 </tbody>
@@ -1903,7 +1904,8 @@ any backend runs: <code>fic --check</code>, <code>--emit=xta</code> and <code>--
 leaves the call to libmicrokit’s default <code>protected()</code>; a PD that binds it
 with no <code>Sync</code> channel in is reported, since nothing calls it. Each entry
 point binds at most one process.</p>
-<p>A <code>notified</code> process that receives must be <em>receive-headed</em>: it starts by consuming
+<p>A <code>notified</code> process that receives should be <em>receive-headed</em> (a warning
+otherwise): it starts by consuming
 the message or interrupt that woke it (see
 <a href="#annotations-bind">Process Definitions</a>). The
 generated C makes each receive or interrupt await in the process a
@@ -2089,7 +2091,7 @@ produce a value the automaton can use:</p>
 <ul>
 <li>A call whose <strong>value is used</strong>, rather than made as a bare statement,
 needs a deterministic <code>ensures retval == E</code>. Without one, <code>--check</code>
-reports that the function has “no deterministic <code>ensures retval == ...</code> clause”.</li>
+reports that the function has “no deterministic <code>ensures retval == …</code> clause”.</li>
 <li>A call in a <strong>guard</strong> must also be pure, because the generated C may
 evaluate a guard more than once. A Pancake function is impure if it
 calls a foreign function, stores to memory, reads shared memory, raises,
@@ -2118,6 +2120,7 @@ is read.</p>
 <tbody>
 <tr><td><code>include/gen/types.h</code></td><td>C imports</td><td>the <code>.fis</code> declares a <code>struct</code> or a <code>const</code></td></tr>
 <tr><td><code>include/gen/types.pnk</code></td><td>Pancake imports</td><td>some program imports a <code>.pnk</code> file</td></tr>
+<tr><td><code>include/gen/mem.h</code></td><td>C imports</td><td>some program imports a <code>.c</code> or <code>.h</code> file; see <a href="#what-a-file-exports">Foreign Functions</a></td></tr>
 </tbody>
 </table>
 </div>
@@ -2172,7 +2175,7 @@ the <code>.fis</code> named one (<code>uint8_t buf[SLOT_SIZE]</code>), else the 
 <p>After typing, <code>fic</code> checks five structural conditions that no typing rule
 expresses. Each one is a property the later stages rely on, and each is
 reported with the declaration it concerns. They are the checks of the
-CoreFi paper’s well-formedness, restricted to what a program text can
+<a href="https://arxiv.org/abs/2611.40661">CoreFi paper</a>’s well-formedness, restricted to what a program text can
 violate: <strong>WF2</strong> over the whole system, and three conditions on process
 bodies. The fifth, where a <code>Sync</code> channel is received, is the platform’s:
 Microkit’s protected procedure call. (WF1 and the rest of WF3 are not
@@ -2187,27 +2190,29 @@ needs, and how they are checked, may change.</p>
 from each receiver to the sender it waits for: a cycle is a circular wait,
 a deadlock by construction. A unidirectional channel contributes one edge,
 receiver to sender; a bidirectional channel (<code>&lt;-&gt;</code>) contributes both, so
-<strong>every bidirectional channel fails WF2</strong>. Parallel channels between one
+<strong>every bidirectional channel is a cycle</strong>. Parallel channels between one
 ordered pair of PDs are one edge.</p>
-<pre><code class="language-text">error: WF2 violation: channel dependency graph contains a cycle:
+<p>A cycle is a warning, and the program still builds:</p>
+<pre><code class="language-text">warning: WF2 violation: channel dependency graph contains a cycle:
 ping → pong → ping (via channels: ball, ball)
  --&gt; pingpong.fis:9:1
   | Chan ball = ping &lt;-&gt; pong;
 </code></pre>
 <p>The chain of the data-diode demo, <code>eth_outer --&gt; dd --&gt; eth_inner</code>, has no
 cycle and passes.</p>
-<p>WF2 is a structural over-approximation: it also rejects programs that are
+<p>WF2 is a structural over-approximation: it also warns on programs that are
 deadlock-free under a fair scheduler. When deadlock-freedom is established
 another way, typically by model-checking the UPPAAL model <code>fire build</code>
-writes with <code>fire verify</code>, skip the check with <code>--allow-wf2-cycles</code> (or
+writes with <code>fire verify</code>, silence the warning with <code>--allow-wf2-cycles</code> (or
 <code>allow_wf2_cycles = true</code> under <code>[run.target]</code> in <code>fire.toml</code>). The
 <code>pingpong</code> and <code>pingpongpan</code> demos do exactly this, and their
 <code>spec/*.q</code> files state the deadlock property instead.</p>
 <h2 id="tail-recursion"><a class="header" href="#tail-recursion">Tail recursion</a></h2>
-<p>A process may refer to itself or to another process only as the last thing
-it does. The reference then compiles to a jump back to a process’s head
-and the control graph stays finite; a reference followed by more work
-would need a return stack.</p>
+<p>A reference to a process that is already running (itself, or one that
+called it) must be the last thing the process does; a first call to a
+helper may be followed by more work. The reference then compiles to a jump back to a process’s head
+and the control graph stays finite; a reference to a running process
+followed by more work would need a return stack.</p>
 <pre><code class="language-text">proc Notified() { ball? -&gt; Notified(); ball! -&gt; Skip; }   // rejected
 proc Notified() { ball? -&gt; ball! -&gt; Notified(); }         // accepted
 </code></pre>
@@ -2222,7 +2227,7 @@ a branch with no guard, so the <code>default</code> never runs: two warnings.</p
 </code></pre>
 <h2 id="the-notified-handler-is-receive-headed"><a class="header" href="#the-notified-handler-is-receive-headed">The <code>notified</code> handler is receive-headed</a></h2>
 <p>Microkit invokes <code>notified</code> with a message to handle. A process bound to
-<code>microkit.notified</code> that receives at all must therefore begin, on every
+<code>microkit.notified</code> that receives at all should therefore begin, on every
 path, with a receive (<code>c?x</code>) or an interrupt await (<code>irq?N</code>), through <code>[]</code>,
 the left of <code>;</code> and a helper process’s body, and with no guard and no
 <code>default</code> at the top. Otherwise the handler could run without consuming the
@@ -2233,13 +2238,13 @@ never receives (a PD that only sends) needs no head.</p>
 queued and the PD sleeps; if every branch of its head is closed, nothing
 wakes it.</p>
 <pre><code class="language-text">@bind(microkit.notified)
-proc Notified() { ball! -&gt; ball? -&gt; Skip; }   // rejected: starts with a send
+proc Notified() { ball! -&gt; ball? -&gt; Skip; }   // warning: starts with a send
 @bind(microkit.notified)
 proc Notified() { Skip; }                     // accepted: never receives
 @bind(microkit.notified)
 proc Notified() { ball? -&gt; ball! -&gt; Notified(); }   // accepted
 </code></pre>
-<pre><code class="language-text">error: process `Notified` bound to `microkit.notified` is not receive-headed:
+<pre><code class="language-text">warning: process `Notified` bound to `microkit.notified` is not receive-headed:
 each path at its head must begin with an unguarded receive (`c?x`) or IRQ
 await (`irq?N`) — the kernel invokes it for a message; a program that
 breaks this rule is outside the deadlock freedom fic guarantees
@@ -2292,6 +2297,8 @@ proc Init() { req! -&gt; Skip; }                 // rejected: a call from init
 </code></pre>
 <h2 id="where-the-checks-run"><a class="header" href="#where-the-checks-run">Where the checks run</a></h2>
 <p><code>fic --check</code> runs all five after typing, and every backend assumes them.
+The other outputs run fewer: WF2 runs only under <code>--check</code> and the image
+build.
 The process-body checks run first, then the entry-point binding, the
 contract read and <a href="#information-flow">information flow</a>; WF2 runs last
 among them. The <code>Sync</code> receive check reads the graphs, so it runs once they
@@ -2352,10 +2359,11 @@ Chan d2i = dd --&gt; eth_inner via eth_inner_input&lt;Slot&gt;;
 keeps the labelling honest: the <code>High</code> ring can never be mapped with a
 <code>Low</code> label, by any program. It does not by itself make the diode one-way.
 That direction is the declared topology (<code>--&gt;</code>, outer to inner, and no
-channel back), which <code>fic --emit=dot</code> draws and the WF2 check keeps
-acyclic, but which the information-flow check does not inspect.</p>
+channel back), which <code>fic --emit=dot</code> draws and the WF2 check warns of a
+cycle in, but which the information-flow check does not inspect.</p>
 <p><code>fic --check</code> runs this check after typing and the
-<a href="#well-formedness">well-formedness</a> checks.</p>
+<a href="#well-formedness">well-formedness</a> checks, WF2 excepted, which runs
+after it.</p>
 
                     </main>
 

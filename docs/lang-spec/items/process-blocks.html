@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-56d6923d.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -192,9 +192,9 @@ ProcessExpr ::= 'Skip'
              |  'Div'
              |  Event '-&gt;' ProcessExpr
              |  '[' Guard ']' ProcessExpr
-             |  ProcessExpr ('[]' ProcessExpr)+ ('default' ProcessExpr)?
+             |  ProcessExpr ('[]' ProcessExpr)* ('default' ProcessExpr)?
              |  ProcessRef
-             |  '(' ProcessExpr (';' ProcessExpr)* ';'? ')'
+             |  '(' ProcessExpr (';' ProcessExpr)* ')'
 ProcessRef  ::= UIdent '(' (ident (',' ident)*)? ')'
 Guard       ::= Expr   -- boolean-shaped: comparison, &amp;&amp;/||/!, boolean
                         -- variable/call/field access; not arithmetic
@@ -207,7 +207,7 @@ declarations in the same <code>.fi</code> file are mutually visible and may refe
 each other by name.</p>
 <p><code>proc</code> definitions and <code>evt</code> declarations may appear in any order in the
 file.</p>
-<p>Following CoreFi paper §4.2, a process expression is one of:</p>
+<p>Following the CoreFi <a href="https://arxiv.org/abs/2611.40661">paper</a> §4.2, a process expression is one of:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -226,14 +226,16 @@ file.</p>
 </table>
 </div>
 <h2 id="naming-convention"><a class="header" href="#naming-convention">Naming convention</a></h2>
-<p>Process names use <code>UpperCamelCase</code>. This both signals intent and
-disambiguates process references from computation event references at
-parse time:</p>
+<p>Process names start with an uppercase letter (<code>UpperCamelCase</code>); the parser
+requires it. With the parentheses, this sets process references apart from
+computation event references:</p>
 <ul>
 <li><code>Reply(pkt)</code> — sub-process call (<code>UpperCamelCase</code>, parentheses required).</li>
-<li><code>send_frame.pkt</code> — computation-event reference (<code>snake_case</code>, dot carrier syntax).</li>
+<li><code>send_frame.pkt</code> — computation-event reference (<code>snake_case</code> by
+convention, dot carrier syntax).</li>
 </ul>
-<p>The disambiguation happens on the leading character of the identifier.
+<p>An uppercase name followed by <code>(</code> is a process reference; any other
+identifier before <code>-&gt;</code> is an event.
 The boot process is the one bound with <code>@bind(microkit.init)</code>; <code>Init</code> is a
 conventional name but carries no special meaning (see
 <a href="init-process.html">Boot Initialisation</a>).</p>
@@ -254,8 +256,8 @@ process name: the <code>microkit.init</code>-bound process becomes <code>init()<
 boot body), the <code>microkit.notified</code>-bound process becomes the
 <code>notified()</code> event loop, and a <code>microkit.protected</code>-bound process
 becomes <code>protected()</code>, which answers a <code>Sync</code> channel’s call.</li>
-<li>The process bound to <code>microkit.notified</code>, if it receives at all, must be
-<em>receive-headed</em>: every path at its head, through <code>[]</code>, the left of <code>;</code> and a helper’s body,
+<li>The process bound to <code>microkit.notified</code>, if it receives at all, should be
+<em>receive-headed</em> (a warning otherwise): every path at its head, through <code>[]</code>, the left of <code>;</code> and a helper’s body,
 begins with a receive (<code>c?x</code>) or an IRQ await (<code>irq?N</code>), with no guard
 and no <code>default</code> at the top, and no receive sits anywhere else. The
 kernel invokes it for a
@@ -296,7 +298,7 @@ rather than silently keeping the first.</li>
 <pre><code class="language-text">e -&gt; P() [] e2 -&gt; Q()            ≡ Choice([Prefix(e, P()), Prefix(e2, Q())])
 e -&gt; P() ; Q()                   ≡ (e -&gt; P()) ; Q()
 [b] e -&gt; P() [] e2 -&gt; Q()        ≡ Choice([Guard(b, Prefix(e, P())), Prefix(e2, Q())])
-p1() ; p2() [] p3()              ≡ p1() ; (p2() [] p3())
+P1() ; P2() [] P3()              ≡ P1() ; (P2() [] P3())
 [b] (e -&gt; P() [] e2 -&gt; Q())      ≡ Guard(b, Choice(...))   // outer-guard the choice
 </code></pre>
 <p>Parenthesisation cuts through: <code>(...)</code> re-enters at the top of the
@@ -305,8 +307,8 @@ precedence chain.</p>
 <p>Every branch of a <code>[]</code> choice must carry a <em>discriminator</em> — a
 distinguishing prefix that the surrounding environment can pattern-match
 on. The parser checks structurally and recurses into a branch’s first
-sequential item and into nested choices; deferred resolution is required
-only for <code>ProcessRef</code> (the validator follows the name).</p>
+sequential item and into nested choices; a <code>ProcessRef</code> branch is admitted
+as it is, and the name is not followed.</p>
 <p>Common discriminator shapes:</p>
 <pre><code class="language-text">e -&gt; P()                // event prefix
 [b] P()                 // guard
@@ -345,10 +347,11 @@ an integer literal or <code>sizeof</code> is rejected; arithmetic inside a compa
 </code></pre>
 <p>The guard applies only to the first branch.</p>
 <h2 id="recursion"><a class="header" href="#recursion">Recursion</a></h2>
-<p>A process refers to itself, or to another process, only in <em>tail
-position</em>: as the last thing it does, so the reference is a jump back to
-that process’s head and the control graph stays finite. A reference
-followed by more work is rejected:</p>
+<p>A process refers to a process that is already running (itself, or one
+that called it) only in <em>tail position</em>: as the last thing it does, so the
+reference is a jump back to that process’s head and the control graph
+stays finite. Such a reference followed by more work is rejected; a first
+call to a helper may be followed by more work:</p>
 <pre><code class="language-text">proc Notified() { ball? -&gt; Notified(); tally -&gt; Skip; }   // error: non-tail
 proc Notified() { ball? -&gt; tally -&gt; Notified(); }         // ok
 </code></pre>
@@ -392,8 +395,8 @@ proc Stuck() { Div; }
 <h2 id="limitations"><a class="header" href="#limitations">Limitations</a></h2>
 <ul>
 <li>Argument lists for <code>ProcessRef</code> and computation-event references are
-restricted to identifiers. Channel-receive RHS accepts identifiers <em>or</em>
-integer literals (so <code>irq?159</code> parses).</li>
+restricted to identifiers. Only <code>irq?N</code> and <code>irq!N</code> take an integer
+literal.</li>
 <li>Currently only variable declarations (<code>x: int;</code>) are permitted as inline
 body items alongside process expressions. Assignment statements and external
 calls must live in <code>evt</code> declarations. This restriction is planned to be

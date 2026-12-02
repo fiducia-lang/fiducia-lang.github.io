@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-56d6923d.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -314,7 +314,8 @@ Sync Chan&lt;Req&gt; ask = client --&gt; server;
 
 // client.fi
 evt fill: r = mk.req_make();
-proc Init() { fill -&gt; ask!r -&gt; Skip; }
+@bind(microkit.notified)
+proc Notified() { fill -&gt; ask!r -&gt; Skip; }
 
 // server.fi
 @bind(microkit.protected)
@@ -346,14 +347,15 @@ to link.</p>
 for the inline event grammar and <a href="../items/process-blocks.html">Process Definitions</a>
 for how channel events sit in a process expression.</p>
 <h2 id="wf2-and-bidirectional-channels"><a class="header" href="#wf2-and-bidirectional-channels">WF2 and bidirectional channels</a></h2>
-<p><code>fic</code> requires the channel dependency graph to be acyclic (WF2): a PD that
+<p><code>fic</code> checks that the channel dependency graph is acyclic (WF2): a PD that
 receives from another waits for it, and a cycle is a circular wait. A
 bidirectional channel adds the edge in both directions, so every <code>&lt;-&gt;</code>
-channel fails the check unless <code>--allow-wf2-cycles</code> is given (or
-<code>allow_wf2_cycles = true</code> in <code>fire.toml</code>), which defers deadlock-freedom to
-an external authority such as <code>fire verify</code>. The demos <code>pingpong</code> and
-<code>pingpongpan</code> use <code>&lt;-&gt;</code> this way. See <a href="../checks/well-formedness.html#wf2-the-channel-dependency-graph-is-acyclic">Well-Formedness</a>
-for the check and its error.</p>
+channel is a cycle. <code>fic --check</code> and the image build warn on one and still
+build; <code>--allow-wf2-cycles</code> (or <code>allow_wf2_cycles = true</code> in <code>fire.toml</code>)
+silences the warning, deferring deadlock-freedom to an external authority
+such as <code>fire verify</code>. The other <code>--emit</code> modes do not run WF2. The demos
+<code>pingpong</code> and <code>pingpongpan</code> use <code>&lt;-&gt;</code> this way. See <a href="../checks/well-formedness.html#wf2-the-channel-dependency-graph-is-acyclic">Well-Formedness</a>
+for the check and its warning.</p>
 <h2 id="limitations"><a class="header" href="#limitations">Limitations</a></h2>
 <ul>
 <li>The <code>Sync</code> modifier rejects bidirectional <code>&lt;-&gt;</code> syntactically; sync

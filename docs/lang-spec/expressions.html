@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-56d6923d.js";
+            window.path_to_searchindex_js = "searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-95c1b5de.js"></script>
+        <script src="toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -196,6 +196,7 @@ vs. logical vs. boolean sub-grammar — a boolean-<em>shaped</em> subset of
 <code>Expr</code> is what’s required in guard position (see below), not a
 different grammar.</p>
 <pre><code class="language-text">Expr    ::= Lit | ident | CExpr | 'sizeof' '(' Type ')'
+          | '(' Expr ')'                  -- grouping
           | UnOp Expr | Expr BinOp Expr
           | FieldBase '.' ident           -- field access
           | Expr 'as' Type                -- cast
@@ -238,7 +239,8 @@ BinOp   ::= '+' | '-' | '*' | '/' | '%'
 not a value: <code>m</code> alone is an error, and only <code>m.vaddr</code> and <code>m.paddr</code> are
 expressions, the two <a href="items/imports-and-mappings.html#a-mappings-addresses">addresses of a mapping</a>.
 Any other <code>x.f</code> is field access on a struct value (a variable, a call, or
-a chain of fields).</p>
+a chain of fields). Field access binds only to those: a unary operator
+does not apply to it directly, so write <code>!(s.ok)</code> and <code>-(s.a)</code>, not <code>!s.ok</code>.</p>
 <p>A constant subexpression is folded at compile time in the checked
 arithmetic of its type; a constant that overflows is a compile error, not
 a wrapped value.</p>
@@ -254,8 +256,8 @@ operator and looser than unary: <code>-x as uint</code> is <code>(-x) as uint</c
 <h2 id="call-expressions-cexpr"><a class="header" href="#call-expressions-cexpr">Call expressions (<a href="https://github.com/fiducia-lang/fic/blob/main/src/parser/expr.rs"><code>CExpr</code></a>)</a></h2>
 <pre><code class="language-text">CExpr ::= ident '.' ident '(' (Expr (',' Expr)*)? ')'
 </code></pre>
-<p>A <em>call expression</em> invokes a function defined in an imported <code>.c</code>
-file, prefixed with the import alias chosen at the
+<p>A <em>call expression</em> invokes a function exported by an imported <code>.c</code>, <code>.h</code>
+or <code>.pnk</code> file, prefixed with the import alias chosen at the
 <a href="items/imports-and-mappings.html#imports"><code>import</code> declaration</a>. The alias
 is <strong>required</strong> — there are no local callables in Fiducia, only
 externally-implemented functions reached through an alias.</p>

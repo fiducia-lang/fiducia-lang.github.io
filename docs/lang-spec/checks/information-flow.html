@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-56d6923d.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -235,10 +235,11 @@ Chan d2i = dd --&gt; eth_inner via eth_inner_input&lt;Slot&gt;;
 keeps the labelling honest: the <code>High</code> ring can never be mapped with a
 <code>Low</code> label, by any program. It does not by itself make the diode one-way.
 That direction is the declared topology (<code>--&gt;</code>, outer to inner, and no
-channel back), which <code>fic --emit=dot</code> draws and the WF2 check keeps
-acyclic, but which the information-flow check does not inspect.</p>
+channel back), which <code>fic --emit=dot</code> draws and the WF2 check warns of a
+cycle in, but which the information-flow check does not inspect.</p>
 <p><code>fic --check</code> runs this check after typing and the
-<a href="well-formedness.html">well-formedness</a> checks.</p>
+<a href="well-formedness.html">well-formedness</a> checks, WF2 excepted, which runs
+after it.</p>
 
                     </main>
 

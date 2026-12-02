@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-56d6923d.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -192,7 +192,7 @@ ConstDecl  ::= 'const' ident ':' Type '=' Expr ';'
 <p>The <em>data layer</em> is the system-wide vocabulary of payload struct types
 and layout constants. It is shared by every protection domain — and,
 through generated type headers, by the external low-level
-implementations (C, Rust, Pancake) too, so the model and the code agree
+implementations (C, Pancake) too, so the model and the code agree
 on one definition. It lives as flat, top-level items in the <code>.fis</code> file:
 like the rest of the system description, declarations are visible to
 every <code>.fi</code> program with no import ceremony.</p>
@@ -203,7 +203,7 @@ struct Packet {
     payload: byte[PACKET_BUFFER_SIZE];  // fixed-capacity buffer
 }
 
-const RING_BYTES: int = 64 * sizeof(Packet);
+const RING_BYTES: uint = 64 * sizeof(Packet);
 </code></pre>
 <h2 id="structs"><a class="header" href="#structs">Structs</a></h2>
 <ul>
@@ -258,7 +258,7 @@ boolean values; integer-family types take integers).</li>
 other type, for its locals and body variables, and so do the C and
 Pancake files it imports.</p>
 <p><code>fic</code> writes the structs and constants to <code>include/gen/types.h</code> (and, for
-Pancake, <code>include/gen/types.pnk</code>), included as <code>"gen/types.h"</code> with
+Pancake, the constants to <code>include/gen/types.pnk</code>), included as <code>"gen/types.h"</code> with
 <code>&lt;project&gt;/include</code> on the include path.</p>
 <h2 id="global-state"><a class="header" href="#global-state">Global state</a></h2>
 <p>The data layer declares <em>types and constants</em>, not mutable state. A

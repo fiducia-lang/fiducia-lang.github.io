@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-56d6923d.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -184,7 +184,7 @@
 <p>After typing, <code>fic</code> checks five structural conditions that no typing rule
 expresses. Each one is a property the later stages rely on, and each is
 reported with the declaration it concerns. They are the checks of the
-CoreFi paper’s well-formedness, restricted to what a program text can
+<a href="https://arxiv.org/abs/2611.40661">CoreFi paper</a>’s well-formedness, restricted to what a program text can
 violate: <strong>WF2</strong> over the whole system, and three conditions on process
 bodies. The fifth, where a <code>Sync</code> channel is received, is the platform’s:
 Microkit’s protected procedure call. (WF1 and the rest of WF3 are not
@@ -199,27 +199,29 @@ needs, and how they are checked, may change.</p>
 from each receiver to the sender it waits for: a cycle is a circular wait,
 a deadlock by construction. A unidirectional channel contributes one edge,
 receiver to sender; a bidirectional channel (<code>&lt;-&gt;</code>) contributes both, so
-<strong>every bidirectional channel fails WF2</strong>. Parallel channels between one
+<strong>every bidirectional channel is a cycle</strong>. Parallel channels between one
 ordered pair of PDs are one edge.</p>
-<pre><code class="language-text">error: WF2 violation: channel dependency graph contains a cycle:
+<p>A cycle is a warning, and the program still builds:</p>
+<pre><code class="language-text">warning: WF2 violation: channel dependency graph contains a cycle:
 ping → pong → ping (via channels: ball, ball)
  --&gt; pingpong.fis:9:1
   | Chan ball = ping &lt;-&gt; pong;
 </code></pre>
 <p>The chain of the data-diode demo, <code>eth_outer --&gt; dd --&gt; eth_inner</code>, has no
 cycle and passes.</p>
-<p>WF2 is a structural over-approximation: it also rejects programs that are
+<p>WF2 is a structural over-approximation: it also warns on programs that are
 deadlock-free under a fair scheduler. When deadlock-freedom is established
 another way, typically by model-checking the UPPAAL model <code>fire build</code>
-writes with <code>fire verify</code>, skip the check with <code>--allow-wf2-cycles</code> (or
+writes with <code>fire verify</code>, silence the warning with <code>--allow-wf2-cycles</code> (or
 <code>allow_wf2_cycles = true</code> under <code>[run.target]</code> in <code>fire.toml</code>). The
 <code>pingpong</code> and <code>pingpongpan</code> demos do exactly this, and their
 <code>spec/*.q</code> files state the deadlock property instead.</p>
 <h2 id="tail-recursion"><a class="header" href="#tail-recursion">Tail recursion</a></h2>
-<p>A process may refer to itself or to another process only as the last thing
-it does. The reference then compiles to a jump back to a process’s head
-and the control graph stays finite; a reference followed by more work
-would need a return stack.</p>
+<p>A reference to a process that is already running (itself, or one that
+called it) must be the last thing the process does; a first call to a
+helper may be followed by more work. The reference then compiles to a jump back to a process’s head
+and the control graph stays finite; a reference to a running process
+followed by more work would need a return stack.</p>
 <pre><code class="language-text">proc Notified() { ball? -&gt; Notified(); ball! -&gt; Skip; }   // rejected
 proc Notified() { ball? -&gt; ball! -&gt; Notified(); }         // accepted
 </code></pre>
@@ -234,7 +236,7 @@ a branch with no guard, so the <code>default</code> never runs: two warnings.</p
 </code></pre>
 <h2 id="the-notified-handler-is-receive-headed"><a class="header" href="#the-notified-handler-is-receive-headed">The <code>notified</code> handler is receive-headed</a></h2>
 <p>Microkit invokes <code>notified</code> with a message to handle. A process bound to
-<code>microkit.notified</code> that receives at all must therefore begin, on every
+<code>microkit.notified</code> that receives at all should therefore begin, on every
 path, with a receive (<code>c?x</code>) or an interrupt await (<code>irq?N</code>), through <code>[]</code>,
 the left of <code>;</code> and a helper process’s body, and with no guard and no
 <code>default</code> at the top. Otherwise the handler could run without consuming the
@@ -245,13 +247,13 @@ never receives (a PD that only sends) needs no head.</p>
 queued and the PD sleeps; if every branch of its head is closed, nothing
 wakes it.</p>
 <pre><code class="language-text">@bind(microkit.notified)
-proc Notified() { ball! -&gt; ball? -&gt; Skip; }   // rejected: starts with a send
+proc Notified() { ball! -&gt; ball? -&gt; Skip; }   // warning: starts with a send
 @bind(microkit.notified)
 proc Notified() { Skip; }                     // accepted: never receives
 @bind(microkit.notified)
 proc Notified() { ball? -&gt; ball! -&gt; Notified(); }   // accepted
 </code></pre>
-<pre><code class="language-text">error: process `Notified` bound to `microkit.notified` is not receive-headed:
+<pre><code class="language-text">warning: process `Notified` bound to `microkit.notified` is not receive-headed:
 each path at its head must begin with an unguarded receive (`c?x`) or IRQ
 await (`irq?N`) — the kernel invokes it for a message; a program that
 breaks this rule is outside the deadlock freedom fic guarantees
@@ -304,6 +306,8 @@ proc Init() { req! -&gt; Skip; }                 // rejected: a call from init
 </code></pre>
 <h2 id="where-the-checks-run"><a class="header" href="#where-the-checks-run">Where the checks run</a></h2>
 <p><code>fic --check</code> runs all five after typing, and every backend assumes them.
+The other outputs run fewer: WF2 runs only under <code>--check</code> and the image
+build.
 The process-body checks run first, then the entry-point binding, the
 contract read and <a href="information-flow.html">information flow</a>; WF2 runs last
 among them. The <code>Sync</code> receive check reads the graphs, so it runs once they
