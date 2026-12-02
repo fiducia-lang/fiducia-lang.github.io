@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-d7e06615.js";
+            window.path_to_searchindex_js = "searchindex-bdcd430c.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-4338b323.js"></script>
+        <script src="toc-3472a583.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -225,7 +225,7 @@ args = ["-wp-rte", "-wp-prover", "qed"]
 <tbody>
 <tr><td><code>name</code></td><td>yes</td><td>The output filename stem: <code>build/&lt;name&gt;.img</code> and <code>build/&lt;name&gt;.xta</code>.</td></tr>
 <tr><td><code>src</code></td><td>yes</td><td>The directory holding the <code>.fis</code> / <code>.fi</code> files, relative to <code>fire.toml</code>. Generated files go to <code>&lt;src&gt;/build/</code> and <code>&lt;src&gt;/include/gen/</code>; queries live in <code>&lt;src&gt;/spec/</code>.</td></tr>
-<tr><td><code>include</code></td><td>no</td><td>Directories searched for the headers the imported C includes, after the project’s own; each is passed to <code>fic</code> as <a href="fic-reference.html#-i---include-dir"><code>-I</code></a>. <code>$NAME</code> and <code>${NAME}</code> read the environment (an unset one is an error); a relative path is relative to <code>fire.toml</code>. E.g. <code>["$SDDF/include", "$SDDF/include/microkit"]</code>.</td></tr>
+<tr><td><code>include</code></td><td>no</td><td>Directories searched for the headers the imported C includes, after the project’s own; each is passed to <code>fic</code> as <a href="fic-reference.html#-i---include-dir"><code>-I</code></a>. <code>$NAME</code> and <code>${NAME}</code> read the environment (an unset one is an error); a relative path is relative to <code>fire.toml</code>. E.g. <code>["$VENDOR/include", "vendor/include"]</code>.</td></tr>
 </tbody>
 </table>
 </div>
@@ -249,7 +249,7 @@ args = ["-wp-rte", "-wp-prover", "qed"]
 </thead>
 <tbody>
 <tr><td><code>board</code></td><td>yes</td><td>Microkit board, e.g. <code>qemu_virt_aarch64</code>: a directory under the SDK’s <code>board/</code>.</td></tr>
-<tr><td><code>profile</code></td><td>yes</td><td>Microkit build profile: <code>debug</code> or <code>release</code>.</td></tr>
+<tr><td><code>profile</code></td><td>yes</td><td>Microkit build profile: <code>debug</code> or <code>release</code>. Only a <code>debug</code> image prints (<code>dbg</code>, and fic’s own lines) and reports a notification that no receive took.</td></tr>
 <tr><td><code>sdk</code></td><td>no</td><td>The Microkit SDK. Falls back to <code>$MICROKIT_SDK</code>.</td></tr>
 <tr><td><code>gcc</code></td><td>no</td><td>The AArch64 cross-compiler. Falls back to <code>$GCC</code>.</td></tr>
 <tr><td><code>ld</code></td><td>no</td><td>The AArch64 cross-linker. Falls back to <code>$LD</code>.</td></tr>

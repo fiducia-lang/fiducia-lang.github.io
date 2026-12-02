@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-d7e06615.js";
+            window.path_to_searchindex_js = "searchindex-bdcd430c.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-4338b323.js"></script>
+        <script src="toc-3472a583.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -185,6 +185,7 @@ describes a system of <em>protection domains</em> (PDs) connected by <em>channel
 Each PD’s behaviour is a CSP-style process, which calls imported C or
 Pancake code. From this one description the toolchain builds a bootable
 Microkit image, and a UPPAAL model to check the system against.</p>
+<p><img src="architecture.png" alt="What fic implements today: the inputs, the passes, and the verification and image outputs"></p>
 <p>This manual covers installing, configuring, building, running and
 verifying projects. The syntax and semantics of the language are in the
 <a href="https://fiducia-lang.github.io/docs/lang-spec">Fiducia Language Reference</a>.</p>
@@ -258,10 +259,23 @@ fire --version
 <p>This manual and the
 <a href="https://fiducia-lang.github.io/docs/lang-spec">language reference</a> are
 published at <a href="https://fiducia-lang.github.io/docs/manual">fiducia-lang.github.io/docs/manual</a>.</p>
+<p>The Linux binaries need glibc 2.34 or newer (Ubuntu 22.04, Debian 12,
+Fedora 35 or later).</p>
 <blockquote>
 <p>ℹ️ <code>cargo install fic fire</code> will become available once the project
 is published to crates.io after the language design stabilises.</p>
 </blockquote>
+<h3 id="libclang-for-c-imports"><a class="header" href="#libclang-for-c-imports">libclang (for C imports)</a></h3>
+<p><code>fic</code> reads an imported C header with libclang, which it loads when it
+runs, so a project that imports C needs libclang installed. Any version
+from 6.0 on works.</p>
+<ul>
+<li>macOS: the Xcode Command Line Tools provide it (<code>xcode-select --install</code>).</li>
+<li>Debian and Ubuntu: <code>sudo apt install libclang-dev</code>.</li>
+<li>Fedora: <code>sudo dnf install clang-devel</code>.</li>
+</ul>
+<p>If <code>fic</code> cannot find it, set <code>LIBCLANG_PATH</code> to the directory that holds
+<code>libclang.so</code> (<code>libclang.dylib</code> on macOS).</p>
 <h2 id="editor-support"><a class="header" href="#editor-support">Editor support</a></h2>
 <p>The VS Code extension (also for Cursor) highlights <code>.fis</code> and <code>.fi</code>
 files, marks syntax errors and shows hover information. It runs
@@ -342,13 +356,13 @@ which <code>fic</code> uses to read the contracts. For Pancake, <code>fire verif
 <tr><td><code>MICROKIT_SDK</code></td><td>image builds</td><td>Path to the extracted Microkit SDK. Fallback for <code>[run.target] sdk</code>.</td></tr>
 <tr><td><code>GCC</code></td><td>image builds</td><td>AArch64 cross-compiler binary. Fallback for <code>[run.target] gcc</code>.</td></tr>
 <tr><td><code>LD</code></td><td>image builds</td><td>AArch64 cross-linker binary. Fallback for <code>[run.target] ld</code>.</td></tr>
+<tr><td><code>LIBCLANG_PATH</code></td><td><code>fic</code>, with C imports</td><td>Directory holding libclang, if it is not found on its own.</td></tr>
 <tr><td><code>CAKE_ML</code></td><td>image builds with <code>.pnk</code> imports</td><td>The CakeML compiler binary.</td></tr>
 <tr><td><code>FRAMAC</code></td><td><code>fic</code> and <code>fire verify</code>, with ACSL imports</td><td>The <code>frama-c</code> binary (falls back to <code>PATH</code>).</td></tr>
 <tr><td><code>FIC_ACSL_PLUGIN</code></td><td><code>fic</code>, with ACSL imports</td><td>A <code>fic-acsl</code> plugin build that is not installed into Frama-C.</td></tr>
 <tr><td><code>VERIFYTA</code></td><td><code>fire verify</code></td><td>The <code>verifyta</code> binary (falls back to <code>PATH</code>).</td></tr>
 <tr><td><code>PANCAKE2VIPER</code></td><td><code>fire verify</code>, with <code>.pnk</code> imports</td><td>The <code>pancake2viper</code> binary (falls back to <code>PATH</code>).</td></tr>
 <tr><td><code>FIRE_FIC</code></td><td><code>fire</code></td><td>The <code>fic</code> binary <code>fire</code> runs (falls back to the <code>fic</code> beside <code>fire</code>, then <code>PATH</code>).</td></tr>
-<tr><td><code>SDDF</code></td><td>projects whose <code>project.include</code> names it</td><td>An <a href="https://github.com/au-ts/sddf">sDDF</a> checkout; the Nix dev shell pins one.</td></tr>
 </tbody>
 </table>
 </div>
@@ -519,8 +533,9 @@ virtual addresses, read-write and uncached, as device memory must be. A
 mapping’s addresses are readable in the program: <code>dma.paddr</code> below is the
 physical address of <code>outer_dma</code>.</p>
 <p>The PD’s state is a few variables, among them the frame to send:</p>
-<pre><code class="language-text">rx: int;
+<pre><code class="language-text">rx: bool;
 kind: int;
+replied: bool;
 reply_len: uint16;
 frame: Frame;
 nic: int;
@@ -577,18 +592,25 @@ proc HandleRx() {
 
 proc Drain() {
     poll -&gt; Skip;
-        [rx == 1 &amp;&amp; kind == 1] stage_forward -&gt; o2d!frame -&gt; Drain()
-     [] [rx == 1 &amp;&amp; (kind == 2 || kind == 3)] handle_ping -&gt; send_frame.reply_len -&gt; Drain()
-     [] [rx == 1 &amp;&amp; kind == 0] Drain()
+        [rx &amp;&amp; kind == 1] stage_forward -&gt; o2d!frame -&gt; Drain()
+     [] [rx &amp;&amp; (kind == 2 || kind == 3)] handle_ping -&gt; Reply()
+     [] [rx &amp;&amp; kind == 0] Drain()
      default Skip;
+}
+
+proc Reply() {
+        [replied] send_frame.reply_len -&gt; Drain()
+     [] [!replied] Drain();
 }
 </code></pre>
 <p><code>irq?79</code> waits for the NIC’s interrupt and <code>irq!79</code> acknowledges it;
 <code>P; Q</code> runs <code>P</code>, then <code>Q</code>. <code>Drain</code> reads frames until there are none: a
 frame for another host is copied into <code>frame</code> and sent on <code>o2d</code>, an ARP
 request or ping for this PD is answered on the outer network, anything
-else is dropped, and <code>default</code> ends the loop once no guard holds. The send
-<code>o2d!frame</code> never waits, so a slow <code>dd</code> never stalls the outer NIC.</p>
+else is dropped, and <code>default</code> ends the loop once no guard holds. <code>Reply</code>
+sends only if <code>handle_ping</code> built a reply: a request shorter than its
+headers state gets none. The send <code>o2d!frame</code> never waits, so a slow <code>dd</code>
+never stalls the outer NIC.</p>
 <h2 id="5-the-high-nic-eth_innerfi"><a class="header" href="#5-the-high-nic-eth_innerfi">5. The High NIC: <code>eth_inner.fi</code></a></h2>
 <p><code>eth_inner</code> starts like <code>eth_outer</code>, with <code>High</code> mappings of <code>inner_dma</code>.
 Its <code>Notified</code> waits for either of two things:</p>
@@ -616,7 +638,7 @@ fire: building datadiode for qemu_virt_aarch64 (debug)
   ...
   ✓ Type-checked information flow
   ✓ Checked channel dependency acyclicity (WF2)
-  ✓ Built the graphs and checked the notified ones (receive-headed, receives at the head only, guarded choices)
+  ✓ Built the graphs and checked them (notified: receive-headed, receives at the head only; notified and protected: guarded choices)
   ✓ Generated 3 C file(s) in demo/datadiode/build/gen
 MICROKIT|CAPDL SPEC: number of root objects = 90, spec footprint = 13.32 KiB
 MICROKIT|INITIAL TASK: memory size = 440 KiB
@@ -673,22 +695,39 @@ queries in <code>spec/</code>.</p>
 <p>The model does not look inside C. What it knows of a call is the
 function’s ACSL contract, which for the diode is in <code>include/eth.h</code>:</p>
 <pre><code class="language-c">/*@ ensures \result == 0 || \result == 1; */
-int64_t eth_poll(void);
+bool eth_poll(void);
 
 /*@ ensures 0 &lt;= \result &lt;= 3; */
 int64_t eth_pkt_kind(void);
 
 /*@ ensures \result.origin == origin; */
 struct Frame eth_frame(uint8_t origin);
+
+/*@ ensures \result == 0 || \result == 1; */
+bool eth_make_reply(void);
 </code></pre>
 <p>The first two are the NIC’s input as the model sees it: on each <code>poll</code> a
 frame may or may not have arrived, of any of the four kinds, so the model
 explores every branch of <code>Drain</code>. The third says a frame carries the
-origin it was given. Frama-C’s WP proves all three on <code>src/eth.c</code>.</p>
-<p>Only these three are proved. <code>util.c</code> and <code>virtio_net.c</code> carry no
-contracts, so the proof assumes what <code>eth.c</code> calls in them and checks no
-runtime errors
-(<a href="https://github.com/fiducia-lang/fic/issues/646">#646</a>).</p>
+origin it was given, and the fourth that a request may or may not get a
+reply, so the model explores both branches of <code>Reply</code>. Frama-C’s WP proves
+all four on <code>src/eth.c</code>.</p>
+<p><code>eth.c</code> calls helpers in <code>util.c</code>, whose contracts in <code>include/util.h</code>
+say what each reads and writes; WP proves those on <code>src/util.c</code>, and that
+neither file’s proved functions have a runtime error. So a frame’s bytes
+stay inside its buffer, whatever length the device, the frame itself or
+the other side of the diode gives. That holds on the forward path
+(<code>eth_poll</code>, <code>eth_frame</code> and <code>eth_send_frame_value</code>) and in
+<code>eth_make_reply</code>, which answers ARP and ping. The loops need an SMT prover,
+Z3: <code>fire.toml</code> names it, and why3 must know where it is (<code>why3 config detect</code>; the Nix shell is set up).</p>
+<p>One thing is assumed. <code>fire.toml</code> lists it under <code>assume</code>, and the report
+names it: the <code>virtio_net.c</code> driver, which reaches the device in ways WP
+does not model. <code>eth.c</code>’s proof uses the driver’s contracts in
+<code>include/virtio_net.h</code> as given.</p>
+<p><code>eth.c</code> copies a frame with <code>fi_memcpy_u8</code>, one of the memory routines fic
+links into every PD. fic generates their contracts in <code>include/gen/mem.h</code>
+and proves them itself, so the report lists them as <code>EXTERNAL</code>, not
+<code>ASSUMED</code>.</p>
 <h3 id="the-queries"><a class="header" href="#the-queries">The queries</a></h3>
 <p><code>spec/datadiode.q</code> holds seven:</p>
 <pre><code class="language-text">A[] not deadlock
@@ -722,6 +761,11 @@ fire: verifying datadiode
   ✓ Running frama-c: /usr/bin/frama-c
 
   ACSL: src/eth.c                                          PASS
+  ACSL: src/util.c                                         PASS
+  ACSL: src/virtio_net.c, 9 functions not proved           ASSUMED
+      virtio_net_up, virtio_net_rx, virtio_net_tx, virtio_net_ack, ...
+  ACSL: include/gen/mem.h, 6 functions proved by fic       EXTERNAL
+      bcmp, fi_memcpy_u8, memcmp, memcpy, memmove, memset
   ✓ Running verifyta: /opt/uppaal/bin/verifyta
   ✓ Query file: demo/datadiode/spec/datadiode.q
 
@@ -787,7 +831,7 @@ args = ["-wp-rte", "-wp-prover", "qed"]
 <tbody>
 <tr><td><code>name</code></td><td>yes</td><td>The output filename stem: <code>build/&lt;name&gt;.img</code> and <code>build/&lt;name&gt;.xta</code>.</td></tr>
 <tr><td><code>src</code></td><td>yes</td><td>The directory holding the <code>.fis</code> / <code>.fi</code> files, relative to <code>fire.toml</code>. Generated files go to <code>&lt;src&gt;/build/</code> and <code>&lt;src&gt;/include/gen/</code>; queries live in <code>&lt;src&gt;/spec/</code>.</td></tr>
-<tr><td><code>include</code></td><td>no</td><td>Directories searched for the headers the imported C includes, after the project’s own; each is passed to <code>fic</code> as <a href="#-i---include-dir"><code>-I</code></a>. <code>$NAME</code> and <code>${NAME}</code> read the environment (an unset one is an error); a relative path is relative to <code>fire.toml</code>. E.g. <code>["$SDDF/include", "$SDDF/include/microkit"]</code>.</td></tr>
+<tr><td><code>include</code></td><td>no</td><td>Directories searched for the headers the imported C includes, after the project’s own; each is passed to <code>fic</code> as <a href="#-i---include-dir"><code>-I</code></a>. <code>$NAME</code> and <code>${NAME}</code> read the environment (an unset one is an error); a relative path is relative to <code>fire.toml</code>. E.g. <code>["$VENDOR/include", "vendor/include"]</code>.</td></tr>
 </tbody>
 </table>
 </div>
@@ -811,7 +855,7 @@ args = ["-wp-rte", "-wp-prover", "qed"]
 </thead>
 <tbody>
 <tr><td><code>board</code></td><td>yes</td><td>Microkit board, e.g. <code>qemu_virt_aarch64</code>: a directory under the SDK’s <code>board/</code>.</td></tr>
-<tr><td><code>profile</code></td><td>yes</td><td>Microkit build profile: <code>debug</code> or <code>release</code>.</td></tr>
+<tr><td><code>profile</code></td><td>yes</td><td>Microkit build profile: <code>debug</code> or <code>release</code>. Only a <code>debug</code> image prints (<code>dbg</code>, and fic’s own lines) and reports a notification that no receive took.</td></tr>
 <tr><td><code>sdk</code></td><td>no</td><td>The Microkit SDK. Falls back to <code>$MICROKIT_SDK</code>.</td></tr>
 <tr><td><code>gcc</code></td><td>no</td><td>The AArch64 cross-compiler. Falls back to <code>$GCC</code>.</td></tr>
 <tr><td><code>ld</code></td><td>no</td><td>The AArch64 cross-linker. Falls back to <code>$LD</code>.</td></tr>
@@ -947,8 +991,11 @@ changes.</p>
 </div>
 <h2 id="what-it-does-1"><a class="header" href="#what-it-does-1">What it does</a></h2>
 <ol>
-<li>Reads <code>fire.toml</code> and resolves the source directory.</li>
-<li>Proves the imported code’s contracts with the
+<li>
+<p>Reads <code>fire.toml</code> and resolves the source directory.</p>
+</li>
+<li>
+<p>Proves the imported code’s contracts with the
 <a href="#verifycode_verifier--code-verifiers">code verifier</a>
 for each language that has any: Frama-C for annotated C, <code>pancake2viper</code>
 for Pancake. Files without contracts have nothing to prove. A header’s
@@ -957,14 +1004,49 @@ includes it (<code>include/eth.h</code> on <code>src/eth.c</code>); an annotated
 such source is an error. A C function named in the entry’s
 <a href="#verifycode_verifier--code-verifiers"><code>assume</code></a> is not
 proved: its file gets an <code>ASSUMED</code> row naming it. Rows name a file by
-its path in the project.</li>
-<li>Reads <code>build/&lt;name&gt;.xta</code>. The <code>--pretty</code> XML is for the GUI only.</li>
-<li>Runs <code>verifyta</code> (<code>[verify.model_checker] path</code>, then <code>$VERIFYTA</code>, then
-<code>PATH</code>) on the model and each query file, asking for a trace.</li>
-<li>Prints one PASS / FAIL line per contract file and per query, and exits
+its path in the project.</p>
+<p>A contract can also be on a function that none of those files defines,
+such as a library routine. Frama-C uses such a contract at each call but
+cannot prove it. <code>fire verify</code> lists these functions in a row for the
+header that declares them:</p>
+<ul>
+<li><code>EXTERNAL</code> for <code>include/gen/mem.h</code>, the memory routines fic links
+into every PD. fic proves their contracts itself.</li>
+<li><code>ASSUMED</code> for any other header. Nobody proved these contracts.</li>
+</ul>
+<p>fic’s proof holds only for the <code>gen/mem.h</code> that fic generates. If the
+file has been changed, the run fails on a row naming it; <code>fire build</code>
+writes the file again.</p>
+</li>
+<li>
+<p>Reads <code>build/&lt;name&gt;.xta</code>. The <code>--pretty</code> XML is for the GUI only.</p>
+</li>
+<li>
+<p>Runs <code>verifyta</code> (<code>[verify.model_checker] path</code>, then <code>$VERIFYTA</code>, then
+<code>PATH</code>) on the model and each query file, asking for a trace.</p>
+</li>
+<li>
+<p>Prints one PASS / FAIL line per contract file and per query, and exits
 non-zero if any check fails, or if <code>verifyta</code> answered fewer queries than a file holds
-(a refused licence, a crash).</li>
+(a refused licence, a crash).</p>
+</li>
 </ol>
+<p>With <code>-o</code>, the report ends in one line per part with the tools’ own
+figures. For C contracts:</p>
+<pre><code class="language-text">verify contracts  demo: datadiode  result: PASS  files: 3  functions: 9  goals: 110/110  assumed: 9  external: 6
+</code></pre>
+<ul>
+<li><code>functions</code>: the functions whose contract Frama-C proves on their body.
+A contract is the annotation on one function.</li>
+<li><code>goals</code>: the facts WP proved, of those it had to. One contract takes
+several goals, and <code>-wp-rte</code> adds one for each operation that could
+fail at run time.</li>
+<li><code>assumed</code>: the functions that are not proved, named in <code>assume</code> or
+declared by a header no proved file gives a body for.</li>
+<li><code>external</code>: the functions of <code>include/gen/mem.h</code>, which fic proves.</li>
+</ul>
+<p><code>assumed</code> and <code>external</code> are left out when they are zero, and <code>functions</code>
+when the <code>fic-acsl</code> plugin is not installed.</p>
 <h2 id="writing-queries"><a class="header" href="#writing-queries">Writing queries</a></h2>
 <p>Which properties matter depends on the application, so <code>fic</code> emits only
 the model and you write the queries: a
@@ -1074,7 +1156,7 @@ data-layer headers (<code>include/gen/</code>) that a project’s imported code 
   ✓ Built the typed AST
   ✓ Checked process bodies (tail references)
   ✓ Bound the kernel entry points of every protection domain
-  ✓ Built the graphs and checked the notified ones (receive-headed, receives at the head only, guarded choices)
+  ✓ Built the graphs and checked them (notified: receive-headed, receives at the head only; notified and protected: guarded choices)
   ✓ Type-checked information flow
   ✓ Checked channel dependency acyclicity (WF2)
 </code></pre>
@@ -1101,13 +1183,15 @@ data-layer headers (<code>include/gen/</code>) that a project’s imported code 
 <h3 id="well-formedness"><a class="header" href="#well-formedness">Well-formedness</a></h3>
 <p>The Lean model’s flattening theorem assumes the checks below. All but the
 tail references and the <code>Sync</code> receives are <strong>warnings</strong>: a finding is a program the theorem does not cover,
-not a rejected one. The receive and choice checks read the graph of the
-process bound to <code>microkit.notified</code>, every process it reaches unfolded;
-<code>Init</code> is not checked.</p>
+not a rejected one. The receive checks read the graph of the process bound
+to <code>microkit.notified</code>, every process it reaches unfolded. The choice check
+reads the bodies of the processes bound to <code>microkit.notified</code> and
+<code>microkit.protected</code>, each choice on its own guards. <code>Init</code> is not checked.</p>
 <p>The <em>head</em> is the steps an invocation starts with, through <code>[]</code>, the left of
 <code>;</code> and a called process. There every branch is a receive, and the message
-picks the branch. Everywhere else the guards decide, each branch under the
-conjunction of its enclosing guards.</p>
+picks the branch, and a branch is a receive, not a call. Everywhere else
+the guards decide, each choice by its own: guards above a <code>;</code> do not decide
+the choice after it.</p>
 <p><code>default</code> is sugar: <code>ρ₁ [] … [] ρₙ default ρ</code> is <code>ρ₁ [] … [] ρₙ [] [¬(b₁ ∨ … ∨ bₙ)] ρ</code>,
 the <code>bᵢ</code> the other branches’ guards (<code>true</code> when unguarded).</p>
 <div class="table-wrapper">
@@ -1118,13 +1202,15 @@ the <code>bᵢ</code> the other branches’ guards (<code>true</code> when ungua
 <tbody>
 <tr><td>Tail references (<code>tailRec</code>)</td><td><strong>Error.</strong> A process references one being lowered in non-tail position.</td></tr>
 <tr><td>Receive-headed <code>notified</code> (<code>recvHeaded</code>)</td><td>The head has a guard or a step that is not a receive, in a <code>notified</code> that receives.</td></tr>
-<tr><td>Receives at the head</td><td>A signal receive or IRQ await outside the head (a buffered receive may be anywhere); two at the head on one channel or IRQ.</td></tr>
+<tr><td>Receives at the head</td><td>A receive or IRQ await outside the head; two at the head on one channel or IRQ.</td></tr>
 <tr><td><code>Sync</code> receives in <code>protected</code></td><td><strong>Error.</strong> The <code>protected</code> head is not unguarded <code>Sync</code> receives, one per channel; a receive or IRQ await after it; a <code>Sync</code> receive in <code>init</code> or <code>notified</code>.</td></tr>
 <tr><td>Channel dependency (WF2)</td><td>The channels form a cycle; <code>--allow-wf2-cycles</code> skips the check.</td></tr>
-<tr><td>Guarded choices</td><td>Outside the head: an unguarded branch, two branches that can both be enabled, or a state where none is.</td></tr>
+<tr><td>Guarded choices</td><td>Outside the head, per choice: an unguarded branch, two branches that can both be enabled, or a state where none is. At the head: a branch that is a call.</td></tr>
 </tbody>
 </table>
 </div>
+<p>A program with a finding in either receive row is outside the deadlock
+freedom fic guarantees, and the warning says so.</p>
 <p>Guards are decided over bool variables, foreign calls (opaque, equal calls
 equal) and comparisons with constants at the variables’ widths. A warning can
 be spurious; a clean result is a proof. Unlike the Lean model’s Wf3, every
@@ -1170,6 +1256,52 @@ and the well-formedness findings.</p>
 <h2 id="exit-status"><a class="header" href="#exit-status">Exit status</a></h2>
 <p><code>fic</code> exits <code>0</code> on success, warnings included, and non-zero on any
 error, so it is safe to use in scripts and CI.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="glossary"><a class="header" href="#glossary">Glossary</a></h1>
+<p>Design vocabulary used across the fic issues, the papers and the compiler
+source. Use these terms in new issues, PRs and docs.</p>
+<p><strong>orchestration</strong> — the generated per-PD code that owns the event loop
+and all communication: the <code>init()</code>/<code>notified()</code> bodies, channel
+dispatch, and every <code>microkit_*</code>/<code>seL4_*</code> call, lowered from the <code>.fi</code>
+process algebra via the Ccfg. Matches the <code>Orchestration</code> IR type
+(<code>src/ccfg/system.rs</code>, one per PD) and <code>src/ast/process.rs</code>’s own framing
+(“a process is the orchestration layer of a Fiducia protection
+domain”). The orchestration communicates; foreign functions compute.</p>
+<p><strong>foreign implementation</strong> — one imported unit of non-Fiducia code (a
+<code>.h</code>/<code>.c</code> or <code>.pnk</code> file, one per <code>import</code> declaration in a <code>.fi</code>
+program; <code>.rs</code> has no reader yet). <em>Never abbreviate to “FI”</em> — it collides with the
+<code>.fi</code> file extension, which names the orchestration source, i.e. the
+opposite side of the boundary.</p>
+<p><strong>foreign function</strong> — an individual callable inside a foreign
+implementation, reached from a computation event (<code>alias.fn(...)</code>).
+Matches standard FFI (“foreign function interface”) usage. Use
+“foreign implementation” for the unit, “foreign function” for the
+call.</p>
+<p><strong>Ccfg</strong> — Communicating Control-Flow Graph: the compiler IR between
+the typed AST and all backends (<code>src/ccfg/</code>). One Ccfg per bound entry
+point; locations are bare control points; transitions carry a guard
+and an event, both the typed AST’s nodes. All semantic lowering happens once, into the Ccfg; backends
+are emitters over it.</p>
+<p><strong>emitter</strong> — any backend that walks the Ccfg and produces target text
+(XTA, C). The second half of the <em>lower once / emit many</em>
+split, matching <code>src/emit/</code> and the <code>--emit=</code> flags. The invariant
+with teeth: emitters make syntax decisions only — if a backend needs
+semantic information the Ccfg does not carry, fix the IR, not the
+backend.</p>
+<p><strong>extraction</strong> — reserved for the <em>verified</em> emitter path: producing
+executable code whose correspondence to the mechanised semantics is
+anchored by proof (an eventual Pancake emitter, once the
+<code>unfold(Ccfg) ≈ llts</code> correspondence exists). Do not use it for today’s unverified C emission — the word’s job is to
+distinguish the path that carries a proof from the ones that don’t.</p>
+<p><strong>transpiling</strong> — whole-language, source-to-source translation between
+surface languages (Fiducia→Pancake as a standalone translation;
+<code>pancake2viper</code>). Not the right word for Ccfg backends: emitting a
+verification model isn’t transpiling, and compiling direct to a binary
+is precisely not source-to-source.</p>
+<p><strong>llts</strong> — Local Labelled Transition System: a concept from the CoreFi
+paper, mechanised in <code>fidus/CoreFi/{Llts,Glts}.lean</code>, capturing CoreFi’s
+small-step semantics. The compiler has no llts of its own; its closest
+counterpart is the Ccfg.</p>
 
                     </main>
 

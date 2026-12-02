@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-d7e06615.js";
+            window.path_to_searchindex_js = "searchindex-bdcd430c.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-4338b323.js"></script>
+        <script src="toc-3472a583.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -206,10 +206,23 @@ fire --version
 <p>This manual and the
 <a href="https://fiducia-lang.github.io/docs/lang-spec">language reference</a> are
 published at <a href="https://fiducia-lang.github.io/docs/manual">fiducia-lang.github.io/docs/manual</a>.</p>
+<p>The Linux binaries need glibc 2.34 or newer (Ubuntu 22.04, Debian 12,
+Fedora 35 or later).</p>
 <blockquote>
 <p>ℹ️ <code>cargo install fic fire</code> will become available once the project
 is published to crates.io after the language design stabilises.</p>
 </blockquote>
+<h3 id="libclang-for-c-imports"><a class="header" href="#libclang-for-c-imports">libclang (for C imports)</a></h3>
+<p><code>fic</code> reads an imported C header with libclang, which it loads when it
+runs, so a project that imports C needs libclang installed. Any version
+from 6.0 on works.</p>
+<ul>
+<li>macOS: the Xcode Command Line Tools provide it (<code>xcode-select --install</code>).</li>
+<li>Debian and Ubuntu: <code>sudo apt install libclang-dev</code>.</li>
+<li>Fedora: <code>sudo dnf install clang-devel</code>.</li>
+</ul>
+<p>If <code>fic</code> cannot find it, set <code>LIBCLANG_PATH</code> to the directory that holds
+<code>libclang.so</code> (<code>libclang.dylib</code> on macOS).</p>
 <h2 id="editor-support"><a class="header" href="#editor-support">Editor support</a></h2>
 <p>The VS Code extension (also for Cursor) highlights <code>.fis</code> and <code>.fi</code>
 files, marks syntax errors and shows hover information. It runs
@@ -290,13 +303,13 @@ which <code>fic</code> uses to read the contracts. For Pancake, <code>fire verif
 <tr><td><code>MICROKIT_SDK</code></td><td>image builds</td><td>Path to the extracted Microkit SDK. Fallback for <code>[run.target] sdk</code>.</td></tr>
 <tr><td><code>GCC</code></td><td>image builds</td><td>AArch64 cross-compiler binary. Fallback for <code>[run.target] gcc</code>.</td></tr>
 <tr><td><code>LD</code></td><td>image builds</td><td>AArch64 cross-linker binary. Fallback for <code>[run.target] ld</code>.</td></tr>
+<tr><td><code>LIBCLANG_PATH</code></td><td><code>fic</code>, with C imports</td><td>Directory holding libclang, if it is not found on its own.</td></tr>
 <tr><td><code>CAKE_ML</code></td><td>image builds with <code>.pnk</code> imports</td><td>The CakeML compiler binary.</td></tr>
 <tr><td><code>FRAMAC</code></td><td><code>fic</code> and <code>fire verify</code>, with ACSL imports</td><td>The <code>frama-c</code> binary (falls back to <code>PATH</code>).</td></tr>
 <tr><td><code>FIC_ACSL_PLUGIN</code></td><td><code>fic</code>, with ACSL imports</td><td>A <code>fic-acsl</code> plugin build that is not installed into Frama-C.</td></tr>
 <tr><td><code>VERIFYTA</code></td><td><code>fire verify</code></td><td>The <code>verifyta</code> binary (falls back to <code>PATH</code>).</td></tr>
 <tr><td><code>PANCAKE2VIPER</code></td><td><code>fire verify</code>, with <code>.pnk</code> imports</td><td>The <code>pancake2viper</code> binary (falls back to <code>PATH</code>).</td></tr>
 <tr><td><code>FIRE_FIC</code></td><td><code>fire</code></td><td>The <code>fic</code> binary <code>fire</code> runs (falls back to the <code>fic</code> beside <code>fire</code>, then <code>PATH</code>).</td></tr>
-<tr><td><code>SDDF</code></td><td>projects whose <code>project.include</code> names it</td><td>An <a href="https://github.com/au-ts/sddf">sDDF</a> checkout; the Nix dev shell pins one.</td></tr>
 </tbody>
 </table>
 </div>

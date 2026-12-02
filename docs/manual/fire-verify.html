@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-d7e06615.js";
+            window.path_to_searchindex_js = "searchindex-bdcd430c.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-4338b323.js"></script>
+        <script src="toc-3472a583.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -203,8 +203,11 @@ changes.</p>
 </div>
 <h2 id="what-it-does"><a class="header" href="#what-it-does">What it does</a></h2>
 <ol>
-<li>Reads <code>fire.toml</code> and resolves the source directory.</li>
-<li>Proves the imported code’s contracts with the
+<li>
+<p>Reads <code>fire.toml</code> and resolves the source directory.</p>
+</li>
+<li>
+<p>Proves the imported code’s contracts with the
 <a href="fire-toml.html#verifycode_verifier--code-verifiers">code verifier</a>
 for each language that has any: Frama-C for annotated C, <code>pancake2viper</code>
 for Pancake. Files without contracts have nothing to prove. A header’s
@@ -213,14 +216,49 @@ includes it (<code>include/eth.h</code> on <code>src/eth.c</code>); an annotated
 such source is an error. A C function named in the entry’s
 <a href="fire-toml.html#verifycode_verifier--code-verifiers"><code>assume</code></a> is not
 proved: its file gets an <code>ASSUMED</code> row naming it. Rows name a file by
-its path in the project.</li>
-<li>Reads <code>build/&lt;name&gt;.xta</code>. The <code>--pretty</code> XML is for the GUI only.</li>
-<li>Runs <code>verifyta</code> (<code>[verify.model_checker] path</code>, then <code>$VERIFYTA</code>, then
-<code>PATH</code>) on the model and each query file, asking for a trace.</li>
-<li>Prints one PASS / FAIL line per contract file and per query, and exits
+its path in the project.</p>
+<p>A contract can also be on a function that none of those files defines,
+such as a library routine. Frama-C uses such a contract at each call but
+cannot prove it. <code>fire verify</code> lists these functions in a row for the
+header that declares them:</p>
+<ul>
+<li><code>EXTERNAL</code> for <code>include/gen/mem.h</code>, the memory routines fic links
+into every PD. fic proves their contracts itself.</li>
+<li><code>ASSUMED</code> for any other header. Nobody proved these contracts.</li>
+</ul>
+<p>fic’s proof holds only for the <code>gen/mem.h</code> that fic generates. If the
+file has been changed, the run fails on a row naming it; <code>fire build</code>
+writes the file again.</p>
+</li>
+<li>
+<p>Reads <code>build/&lt;name&gt;.xta</code>. The <code>--pretty</code> XML is for the GUI only.</p>
+</li>
+<li>
+<p>Runs <code>verifyta</code> (<code>[verify.model_checker] path</code>, then <code>$VERIFYTA</code>, then
+<code>PATH</code>) on the model and each query file, asking for a trace.</p>
+</li>
+<li>
+<p>Prints one PASS / FAIL line per contract file and per query, and exits
 non-zero if any check fails, or if <code>verifyta</code> answered fewer queries than a file holds
-(a refused licence, a crash).</li>
+(a refused licence, a crash).</p>
+</li>
 </ol>
+<p>With <code>-o</code>, the report ends in one line per part with the tools’ own
+figures. For C contracts:</p>
+<pre><code class="language-text">verify contracts  demo: datadiode  result: PASS  files: 3  functions: 9  goals: 110/110  assumed: 9  external: 6
+</code></pre>
+<ul>
+<li><code>functions</code>: the functions whose contract Frama-C proves on their body.
+A contract is the annotation on one function.</li>
+<li><code>goals</code>: the facts WP proved, of those it had to. One contract takes
+several goals, and <code>-wp-rte</code> adds one for each operation that could
+fail at run time.</li>
+<li><code>assumed</code>: the functions that are not proved, named in <code>assume</code> or
+declared by a header no proved file gives a body for.</li>
+<li><code>external</code>: the functions of <code>include/gen/mem.h</code>, which fic proves.</li>
+</ul>
+<p><code>assumed</code> and <code>external</code> are left out when they are zero, and <code>functions</code>
+when the <code>fic-acsl</code> plugin is not installed.</p>
 <h2 id="writing-queries"><a class="header" href="#writing-queries">Writing queries</a></h2>
 <p>Which properties matter depends on the application, so <code>fic</code> emits only
 the model and you write the queries: a
