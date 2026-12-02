@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-d39ba893.js";
+            window.path_to_searchindex_js = "searchindex-56d6923d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-95c1b5de.js"></script>
@@ -917,8 +917,10 @@ the receiver’s <code>@bind(microkit.protected)</code> process handles <code>c?
 to its end (see <a href="#entry-points">Entry Points</a>). The
 sender’s end is marked <code>pp</code> in the SDF. A <code>Sync Chan&lt;T&gt;</code> carries a value
 with the call (see <a href="#synchronised-channels">Synchronised channels</a>); the
-reply is empty. The UPPAAL model does not cover it yet: <code>--emit=xta</code>
-refuses a PD that binds <code>protected</code>.</p>
+reply is empty. <code>init</code> makes no such call. In the UPPAAL model a call is
+two handshakes: the receiver enters <code>protected</code> from where its <code>notified</code>
+waits, the sender waits until <code>protected</code> ends and answers, and the
+receiver goes back to where it was.</p>
 <h2 id="examples-3"><a class="header" href="#examples-3">Examples</a></h2>
 <pre><code class="language-text">// Signalling, one way.
 Chan tick = timer --&gt; worker;
@@ -1607,8 +1609,8 @@ becomes <code>protected()</code>, which answers a <code>Sync</code> channel’s 
 <li>The process bound to <code>microkit.notified</code>, if it receives at all, must be
 <em>receive-headed</em>: every path at its head, through <code>[]</code>, the left of <code>;</code> and a helper’s body,
 begins with a receive (<code>c?x</code>) or an IRQ await (<code>irq?N</code>), with no guard
-and no <code>default</code> at the top (a receive on a buffered channel may be
-guarded: its values wait in the ring). The kernel invokes it for a
+and no <code>default</code> at the top, and no receive sits anywhere else. The
+kernel invokes it for a
 message, which the head consumes; a handler that could run without one
 would never return to the kernel. See
 <a href="#the-notified-handler-is-receive-headed">Well-Formedness</a>.</li>
@@ -1666,14 +1668,9 @@ c?x -&gt; ...              // channel-event prefix
 error: it is always enabled, so it discriminates nothing. A branch that is
 a sequence is judged by its first item.</p>
 <p>The optional <code>default</code> arm is taken when no branch’s guard succeeds. It
-needs no discriminator of its own. A branch that begins with a receive on a
-buffered channel fires beside it when the ring holds a value, so the
-<code>default</code> runs only on an empty ring; a signal receive or IRQ await beside
-a <code>default</code> is a branch with no guard (see
+needs no discriminator of its own. A receive beside a <code>default</code> is a
+receive outside the head, and a warning (see
 <a href="#a-default-branch-and-receives">Well-Formedness</a>).</p>
-<pre><code class="language-text">// d buffered: take a value if there is one, else go on.
-d?v -&gt; Use(v) default Skip;
-</code></pre>
 <h3 id="examples-7"><a class="header" href="#examples-7">Examples</a></h3>
 <pre><code class="language-text">// Two branches, no default.
 proc Dispatch() {
@@ -1962,7 +1959,12 @@ it, and a file nothing calls is left out. If two files define the same
 function, the linker takes the first it needs, without an error.</p>
 <p>A protection domain has no C library. Its C may call <code>memcpy</code>, <code>memmove</code>,
 <code>memset</code>, <code>memcmp</code> and <code>bcmp</code>, which fic’s runtime supplies; anything else
-it calls, it brings.</p>
+it calls, it brings. The five are C byte loops, linked into every PD, and
+<code>include/gen/mem.h</code> declares them with ACSL contracts that Frama-C has
+proved of those bodies, so a driver’s proof may call them. The header also
+declares <code>fi_memcpy_u8(uint8_t *dst, const uint8_t *src, size_t n)</code>: the
+five take <code>void *</code>, which Frama-C’s WP follows only for <code>char</code> data, so a
+proof about <code>uint8_t</code> buffers copies with this one.</p>
 <h2 id="from-a-foreign-signature-to-a-fiducia-one"><a class="header" href="#from-a-foreign-signature-to-a-fiducia-one">From a foreign signature to a Fiducia one</a></h2>
 <p>Each called function’s parameter and return types are lowered to
 Fiducia types, on <code>AArch64</code> LP64 widths:</p>
@@ -2213,17 +2215,10 @@ proc Notified() { ball? -&gt; ball! -&gt; Notified(); }         // accepted
 `Notified` — its continuation would need a return stack
 </code></pre>
 <h2 id="a-default-branch-and-receives"><a class="header" href="#a-default-branch-and-receives">A <code>default</code> branch and receives</a></h2>
-<p>The <code>default</code> arm of a choice runs when no branch’s guard holds. Beside a
-<code>default</code>, a branch that begins with a receive on a <strong>buffered</strong> channel
-fires when its ring holds a value, and the <code>default</code> only when the ring is
-empty: fic guards the receive with the ring’s state. That is a receive
-that gives up, as sDDF’s copier drops a frame when its client has no free
-buffer.</p>
-<p>A signal receive or an IRQ await has no such state, so beside a <code>default</code>
-it is a branch with no guard, and a warning.</p>
-<pre><code class="language-text">// d buffered, c a signal channel
-proc Copy() { d?v -&gt; Use(v) default drop -&gt; Skip; }     // the default on an empty ring
-proc Pick() { c? -&gt; Skip default Skip; }                // warning: a branch with no guard
+<p>The <code>default</code> arm of a choice runs when no branch’s guard holds. A receive
+beside a <code>default</code> is a receive outside the head (see the next section) and
+a branch with no guard, so the <code>default</code> never runs: two warnings.</p>
+<pre><code class="language-text">proc Pick() { c? -&gt; Skip default Skip; }     // warnings: outside the head; no guard
 </code></pre>
 <h2 id="the-notified-handler-is-receive-headed"><a class="header" href="#the-notified-handler-is-receive-headed">The <code>notified</code> handler is receive-headed</a></h2>
 <p>Microkit invokes <code>notified</code> with a message to handle. A process bound to
@@ -2231,12 +2226,12 @@ proc Pick() { c? -&gt; Skip default Skip; }                // warning: a branch 
 path, with a receive (<code>c?x</code>) or an interrupt await (<code>irq?N</code>), through <code>[]</code>,
 the left of <code>;</code> and a helper process’s body, and with no guard and no
 <code>default</code> at the top. Otherwise the handler could run without consuming the
-message that woke it and never return to the kernel. A <code>notified</code> that never
-receives (a PD that only sends) needs no head.</p>
-<p>A receive on a buffered channel may be guarded at the head: its ring is
-tested on every pass, guard first, so while the guard is false its values
-stay queued. A driver holds back this way while its device’s queue is full:
-<code>[eth.rx_room()] free?b -&gt; …</code>.</p>
+message that woke it and never return to the kernel. A branch of the head is
+itself a receive, not a call to a process that receives. A <code>notified</code> that
+never receives (a PD that only sends) needs no head.</p>
+<p>No receive carries a guard. While a guard is false the message stays
+queued and the PD sleeps; if every branch of its head is closed, nothing
+wakes it.</p>
 <pre><code class="language-text">@bind(microkit.notified)
 proc Notified() { ball! -&gt; ball? -&gt; Skip; }   // rejected: starts with a send
 @bind(microkit.notified)
@@ -2245,21 +2240,33 @@ proc Notified() { Skip; }                     // accepted: never receives
 proc Notified() { ball? -&gt; ball! -&gt; Notified(); }   // accepted
 </code></pre>
 <pre><code class="language-text">error: process `Notified` bound to `microkit.notified` is not receive-headed:
-each path at its head must begin with a receive (`c?x`) or an IRQ await
-(`irq?N`) — the kernel invokes it for a message
+each path at its head must begin with an unguarded receive (`c?x`) or IRQ
+await (`irq?N`) — the kernel invokes it for a message; a program that
+breaks this rule is outside the deadlock freedom fic guarantees
 </code></pre>
-<p>A signal receive (<code>c?</code> on an unbuffered channel) or an IRQ await anywhere
-but the head is a warning: no notification arrives inside the invocation,
-so the handler would wait there for the next one, and any other
-notification meanwhile is dropped. A receive on a buffered channel may sit
-anywhere: it tests its ring, which the generated <code>notified</code> does on every
-pass, whichever channel notified. The echo server’s copier takes a frame at
-the head and then waits for a free client buffer this way.</p>
+<p>A receive or an IRQ await anywhere but the head is a warning: no
+notification arrives inside the invocation, so the handler would wait there
+for the next one, and any other notification meanwhile is dropped.</p>
+<p>These are warnings, and the program still builds. Deadlock freedom is
+proved of programs whose PDs wait only at a head of unguarded receives, so
+a program with one of these findings is outside that guarantee.</p>
+<h2 id="every-choice-is-decided-by-its-own-guards"><a class="header" href="#every-choice-is-decided-by-its-own-guards">Every choice is decided by its own guards</a></h2>
+<p>Outside the head, a choice is decided by its guards: each branch is
+guarded, no two guards hold together, and one always holds. A <code>default</code> is
+the guard that holds when no other does, and a lone guard is a choice of
+one branch, so it must always hold.</p>
+<p>Each choice is checked on its own guards, in every state, whatever guards
+enclose it. A choice nested directly in a branch is part of that branch’s
+choice; one after a <code>;</code> is a choice of its own:</p>
+<pre><code class="language-text">[b] ([g] a -&gt; Skip [] [!g] e -&gt; Skip) [] [!b] f -&gt; Skip     // one choice: fine
+[b] (([g] a -&gt; Skip [] [!g || !b] e -&gt; Skip) ; k -&gt; Skip)
+ [] [!b] f -&gt; Skip      // warning: the inner branches overlap when g and not b
+</code></pre>
 <h2 id="a-sync-channel-is-received-in-protected"><a class="header" href="#a-sync-channel-is-received-in-protected">A <code>Sync</code> channel is received in <code>protected</code></a></h2>
 <p>A send on a <code>Sync</code> channel is a protected procedure call, which the kernel
 answers by invoking the receiver’s <code>protected</code> and makes the caller wait on
 until it returns. So these are errors, not warnings: the C has no lowering
-for any of them.</p>
+for the first three, and the model none for the last.</p>
 <ul>
 <li>The process bound to <code>microkit.protected</code> begins, on every path, with an
 unguarded receive on a <code>Sync</code> channel (<code>c?</code>), one branch per channel.</li>
@@ -2267,13 +2274,21 @@ unguarded receive on a <code>Sync</code> channel (<code>c?</code>), one branch p
 end without waiting.</li>
 <li><code>init</code> and <code>notified</code> never receive a <code>Sync</code> channel, since its call
 does not notify.</li>
+<li><code>init</code> never sends on a <code>Sync</code> channel: it runs before anything else,
+and the UPPAAL model runs it without interruption, so the callee could
+not answer.</li>
 </ul>
+<p>After the head of <code>protected</code>, as after the head of <code>notified</code>, the guards
+decide every choice: each branch is guarded, no two guards hold together,
+and one always holds. A finding there is a warning.</p>
 <pre><code class="language-text">@bind(microkit.protected)
 proc Serve() { req? -&gt; serve -&gt; Serve(); }    // accepted
 @bind(microkit.protected)
 proc Serve() { req? -&gt; done? -&gt; Skip; }       // rejected: waits after the head
 @bind(microkit.notified)
 proc Notified() { req? -&gt; Notified(); }       // rejected: `req` is Sync
+@bind(microkit.init)
+proc Init() { req! -&gt; Skip; }                 // rejected: a call from init
 </code></pre>
 <h2 id="where-the-checks-run"><a class="header" href="#where-the-checks-run">Where the checks run</a></h2>
 <p><code>fic --check</code> runs all five after typing, and every backend assumes them.

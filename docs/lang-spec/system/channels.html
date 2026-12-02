@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-d39ba893.js";
+            window.path_to_searchindex_js = "../searchindex-56d6923d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-95c1b5de.js"></script>
@@ -252,8 +252,10 @@ the receiver’s <code>@bind(microkit.protected)</code> process handles <code>c?
 to its end (see <a href="../semantics/entry-points.html">Entry Points</a>). The
 sender’s end is marked <code>pp</code> in the SDF. A <code>Sync Chan&lt;T&gt;</code> carries a value
 with the call (see <a href="#synchronised-channels">Synchronised channels</a>); the
-reply is empty. The UPPAAL model does not cover it yet: <code>--emit=xta</code>
-refuses a PD that binds <code>protected</code>.</p>
+reply is empty. <code>init</code> makes no such call. In the UPPAAL model a call is
+two handshakes: the receiver enters <code>protected</code> from where its <code>notified</code>
+waits, the sender waits until <code>protected</code> ends and answers, and the
+receiver goes back to where it was.</p>
 <h2 id="examples"><a class="header" href="#examples">Examples</a></h2>
 <pre><code class="language-text">// Signalling, one way.
 Chan tick = timer --&gt; worker;
