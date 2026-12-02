@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["CommKind","Event","IrqKind"],"struct":["EvtDecl"]};

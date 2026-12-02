@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="The guard rule, the Lean’s Wf3 (`choicesWf`, `Proc.choicesLead`), on the typed term of each entry point’s body."><title>fic::wfcheck::guarded_choice - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-17e0aaed.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="fic" data-themes="" data-resource-suffix="" data-rustdoc-version="1.97.1 (8bab26f4f 2026-07-14)" data-channel="1.97.1" data-search-js="search-fd9372ac.js" data-stringdex-js="stringdex-2da4960a.js" data-settings-js="settings-170eb4bf.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-fcd733ba.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-f7c3ffd8.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module guarded_choice</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../fic/index.html">fic</a><span class="version">2.81.6</span></h2></div><div class="sidebar-elems"><div id="rustdoc-modnav"><h2><a href="../index.html">In fic::<wbr>wfcheck</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">fic</a>::<wbr><a href="../index.html">wfcheck</a></div><h1>Module <span>guarded_<wbr>choice</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/fic/wfcheck/guarded_choice.rs.html#1-231">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>The guard rule, the Lean’s Wf3 (<code>choicesWf</code>, <code>Proc.choicesLead</code>), on the
+typed term of each entry point’s body.</p>
+<p>A choice tree is a <code>[]</code> or a guard with the guards and choices nested
+directly in it (<code>branchesOf</code>): its leaves are what is left, each under
+the conjunction of the guards above it in the tree. Outside the head:</p>
+<ul>
+<li>every leaf of a choice is guarded (<code>choicesLead</code>, and with it <code>[⊤]</code>
+overlapping every other branch): a branch with no guard;</li>
+<li>no two leaves’ conjunctions hold together, unless both receive, on
+different channels (<code>branchesApart</code>);</li>
+<li>one of them always holds (<code>branchesExhaustive</code>); a lone guard is a tree
+of one leaf, so it can block.</li>
+</ul>
+<p>Each choice is checked on its own guards: a choice after a <code>;</code>, a prefix
+or a call is a tree of its own, whatever guards enclose it. The graph
+does not tell them apart, since flattening conjoins an enclosing guard
+onto the first edges of the choice it guards.</p>
+<p>The term is where this check runs for now; the aim is to run it on the
+Ccfg, as the other graph checks are, once an edge records which choice
+each conjunct of its guard comes from (#691).</p>
+<p>The walk unfolds a process at its first reference and stops at one being
+walked, as flattening does (<code>μ</code> and <code>X</code>). The head, where the entry
+starts, is <code>recv_head.rs</code>’s and <code>protected.rs</code>’s: its trees are not
+checked here, but a branch there that is a call does not begin with an
+event (<code>choicesLead</code>). A <code>default</code> is already a guard (<code>rast/desugar.rs</code>).</p>
+</div></details></section></div></main></body></html>

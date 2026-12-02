@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ArraySize","PageSize","Permission","PrimitiveType","Type"],"struct":["Address","InvalidPageSize","InvalidPermission"]};

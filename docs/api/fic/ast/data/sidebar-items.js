@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["DataDecl"],"struct":["ConstDecl","StructDecl","StructField"]};

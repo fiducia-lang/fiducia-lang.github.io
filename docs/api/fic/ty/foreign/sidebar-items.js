@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["lowering","signature"],"struct":["C","Pancake"],"trait":["ForeignTypes"]};

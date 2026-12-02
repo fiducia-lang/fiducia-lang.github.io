@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["HEADER","MAX_CAPACITY"],"fn":["bytes","rings"],"struct":["Ring"]};

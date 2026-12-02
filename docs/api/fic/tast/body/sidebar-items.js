@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Comm","Event","Proc","Stmt"],"struct":["BodyVar"]};

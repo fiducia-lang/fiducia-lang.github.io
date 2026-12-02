@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Fiducia → UPPAAL NTA transpilation."><title>fic::xta_backend::model - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-17e0aaed.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="fic" data-themes="" data-resource-suffix="" data-rustdoc-version="1.97.1 (8bab26f4f 2026-07-14)" data-channel="1.97.1" data-search-js="search-fd9372ac.js" data-stringdex-js="stringdex-2da4960a.js" data-settings-js="settings-170eb4bf.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-fcd733ba.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-f7c3ffd8.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module model</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../fic/index.html">fic</a><span class="version">2.81.6</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module model</a></h2><h3><a href="#functions">Module Items</a></h3><ul class="block"><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In fic::<wbr>xta_<wbr>backend</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">fic</a>::<wbr><a href="../index.html">xta_backend</a></div><h1>Module <span>model</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/fic/xta_backend/model.rs.html#1-271">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Fiducia → UPPAAL NTA transpilation.</p>
+<p>Three passes over <code>tast</code>, beside the Ccfg:</p>
+<ol>
+<li>data-layer constants → global declarations;</li>
+<li>channels → global declarations (async ones relayed by the
+<code>ChannelAutogen</code> template, a bidirectional one as two unidirectional
+ones);</li>
+<li>each PD → one template: its <code>Orchestration</code> (one graph per entry
+point) is printed by [<code>handler</code>]
+under the platform’s two rules — <code>init</code> once, committed (MK-Init), then
+<code>notified</code>, its exit wired back to its head (MK-Restart). Interleaving
+between PDs is UPPAAL’s parallel composition, as it is the glts’s.
+Every <code>notified</code> location is urgent: the model does not count time, so
+no PD waits while it can move. Progress, not fairness. A <code>protected</code>
+graph is entered by a <code>Sync</code> channel’s call, answers the waiting
+caller, and goes back to where the callee was (<code>call</code>).</li>
+</ol>
+<p>The model is a slight over-approximation of the application, not a
+bisimulation of it: constructors run in any order rather than by
+priority, and PDs interleave freely, without the scheduler’s priorities
+or run to completion. An invariant verified on it holds of the
+application; a counterexample may be one the platform cannot produce.</p>
+<p>Translation scheme summary:</p>
+<ul>
+<li>A struct → a global <code>typedef struct { … } Name;</code> of the same fields,
+after the structs its fields are of; a variable’s type is <code>bool</code>,
+the struct’s name, or <code>int</code> (UPPAAL has no widths), an array’s length
+on its declarator, and a local’s default fills every field</li>
+<li>Unbuffered <code>Chan</code> → native UPPAAL <code>chan c;</code>; a <code>Sync</code> send is <code>c!</code>,
+its value, if any, in <code>c_val</code>, then a wait for the callee’s <code>ret_&lt;pd&gt;?</code></li>
+<li>Computation events → template-local functions; an edge firing the
+event carries update label <code>name()</code></li>
+<li>Calls to contracted foreign functions (Viper or ACSL) → a declared
+UPPAAL function per function a PD calls, <code>ffi_&lt;name&gt;</code>: <code>requires</code> as
+<code>assert</code>s, never a guard, so the enabled edges are the Ccfg’s;
+<code>ensures retval == E</code> as its <code>return</code>. <code>x = io.f(a)</code> becomes
+<code>x = ffi_f(a);</code>, a guard <code>[io.p(a)]</code> becomes <code>(ffi_p(a)) != (0)</code>, a
+discarded value is still a call. An uncontracted call stays opaque (a
+comment, or <code>0</code> in a guard).</li>
+<li>Ccfg edge → transition: the guard printed as is, the event as
+<code>(synchronisation, update)</code>; a silent edge is unlabelled and <code>hang</code>
+is an unlabelled self-loop</li>
+</ul>
+</div></details><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.transpile.html" title="fn fic::xta_backend::model::transpile">transpile</a></dt><dd>Transpile a typed Fiducia project and its graphs to a UPPAAL NTA.</dd></dl></section></div></main></body></html>
