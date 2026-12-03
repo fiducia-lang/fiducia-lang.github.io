@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-d7e06615.js";
+            window.path_to_searchindex_js = "searchindex-45ab121b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-4338b323.js"></script>
+        <script src="toc-3472a583.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -185,7 +185,7 @@
 project, locates the sources, and says how <code>fire build</code> and <code>fire run</code>
 build and launch the image and how <code>fire verify</code> runs its verifiers.</p>
 <h2 id="example"><a class="header" href="#example">Example</a></h2>
-<p><code>demo/pingpong/fire.toml</code>:</p>
+<p>Based on <code>demo/pingpong/fire.toml</code>:</p>
 <pre><code class="language-toml">[project]
 name = "pingpong"      # output stem: build/pingpong.img, build/pingpong.xta
 src  = "."             # the .fis/.fi files, relative to this file
@@ -225,11 +225,12 @@ args = ["-wp-rte", "-wp-prover", "qed"]
 <tbody>
 <tr><td><code>name</code></td><td>yes</td><td>The output filename stem: <code>build/&lt;name&gt;.img</code> and <code>build/&lt;name&gt;.xta</code>.</td></tr>
 <tr><td><code>src</code></td><td>yes</td><td>The directory holding the <code>.fis</code> / <code>.fi</code> files, relative to <code>fire.toml</code>. Generated files go to <code>&lt;src&gt;/build/</code> and <code>&lt;src&gt;/include/gen/</code>; queries live in <code>&lt;src&gt;/spec/</code>.</td></tr>
-<tr><td><code>include</code></td><td>no</td><td>Directories searched for the headers the imported C includes, after the project’s own; each is passed to <code>fic</code> as <a href="fic-reference.html#-i---include-dir"><code>-I</code></a>. <code>$NAME</code> and <code>${NAME}</code> read the environment (an unset one is an error); a relative path is relative to <code>fire.toml</code>. E.g. <code>["$SDDF/include", "$SDDF/include/microkit"]</code>.</td></tr>
+<tr><td><code>include</code></td><td>no</td><td>Directories searched for the headers the imported C includes, after the project’s own; each is passed to <code>fic</code> as <a href="fic-reference.html#-i---include-dir"><code>-I</code></a>. <code>$NAME</code> and <code>${NAME}</code> read the environment (an unset one is an error); a relative path is relative to <code>fire.toml</code>. E.g. <code>["$VENDOR/include", "vendor/include"]</code>.</td></tr>
 </tbody>
 </table>
 </div>
 <h2 id="run--how-to-launch"><a class="header" href="#run--how-to-launch"><code>[run]</code> — how to launch</a></h2>
+<p><code>[run]</code> and <code>[run.target]</code> are required, also by <code>fire verify</code>.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -249,7 +250,7 @@ args = ["-wp-rte", "-wp-prover", "qed"]
 </thead>
 <tbody>
 <tr><td><code>board</code></td><td>yes</td><td>Microkit board, e.g. <code>qemu_virt_aarch64</code>: a directory under the SDK’s <code>board/</code>.</td></tr>
-<tr><td><code>profile</code></td><td>yes</td><td>Microkit build profile: <code>debug</code> or <code>release</code>.</td></tr>
+<tr><td><code>profile</code></td><td>yes</td><td>Microkit build profile: <code>debug</code> or <code>release</code>. Only a <code>debug</code> image prints (<code>dbg</code>, and fic’s own lines) and reports a notification that no receive took.</td></tr>
 <tr><td><code>sdk</code></td><td>no</td><td>The Microkit SDK. Falls back to <code>$MICROKIT_SDK</code>.</td></tr>
 <tr><td><code>gcc</code></td><td>no</td><td>The AArch64 cross-compiler. Falls back to <code>$GCC</code>.</td></tr>
 <tr><td><code>ld</code></td><td>no</td><td>The AArch64 cross-linker. Falls back to <code>$LD</code>.</td></tr>
@@ -260,6 +261,9 @@ args = ["-wp-rte", "-wp-prover", "qed"]
 <p><code>sdk</code>, <code>gcc</code> and <code>ld</code>, when set, override the environment for the <code>fic</code>
 that <code>fire</code> runs, which pins a toolchain per project.</p>
 <h2 id="verifymodel_checker--the-model-checker"><a class="header" href="#verifymodel_checker--the-model-checker"><code>[verify.model_checker]</code> — the model checker</a></h2>
+<p>The <code>[verify]</code> tables are optional, but with any of them present
+<code>[verify.model_checker]</code> is required; without them <code>fire verify</code> finds
+<code>verifyta</code> through <code>$VERIFYTA</code> or <code>PATH</code> and has no code verifier.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -285,7 +289,7 @@ a project has contracts in a language with no entry.</p>
 <tr><td><code>language</code></td><td>yes</td><td><code>"c"</code>: Frama-C’s WP plugin proves the ACSL. <code>"pnk"</code>: <code>pancake2viper</code> proves the Pancake contracts.</td></tr>
 <tr><td><code>path</code></td><td>no</td><td>The binary. Falls back to <code>$FRAMAC</code> / <code>$PANCAKE2VIPER</code>, then <code>frama-c</code> / <code>pancake2viper</code> on <code>PATH</code>.</td></tr>
 <tr><td><code>args</code></td><td>no</td><td>Extra flags, after the verifier’s own arguments.</td></tr>
-<tr><td><code>assume</code></td><td>no</td><td>C only: functions Frama-C does not prove. WP skips each (<code>-wp-skip-fct</code>) and its callers use its contract as given; <code>fire verify</code> lists them on an <code>ASSUMED</code> row. A name that no file sent to Frama-C defines is an error. E.g. <code>["virtio_net_rx", "virtio_net_tx"]</code>, a device driver’s entry points.</td></tr>
+<tr><td><code>assume</code></td><td>no</td><td>C only (an error on a <code>"pnk"</code> entry): functions Frama-C does not prove. WP skips each (<code>-wp-skip-fct</code>) and its callers use its contract as given; <code>fire verify</code> lists them on an <code>ASSUMED</code> row. A name that no file sent to Frama-C defines is an error. E.g. <code>["virtio_net_rx", "virtio_net_tx"]</code>, a device driver’s entry points.</td></tr>
 </tbody>
 </table>
 </div>

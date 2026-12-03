@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Endpoint"],"struct":["Buffer","ChannelEnd","Composition","Entry","EventDecl","Mapping","ProcessDecl"]};

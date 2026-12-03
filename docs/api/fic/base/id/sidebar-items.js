@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["BodyVarId","ChanId","ConstId","EventId","FfnId","IdVec","LocalVarId","MappingId","ModuleId","MrId","PdId","ProcId","StructId"],"trait":["Idx"]};

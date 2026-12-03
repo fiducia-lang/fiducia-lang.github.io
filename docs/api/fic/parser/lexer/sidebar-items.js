@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["binder","bool_literal","file_path","hex","identifier","offset","reserved","text","upper_identifier","ws"],"mod":["keyword","symbol"],"type":["Input","PResult"]};

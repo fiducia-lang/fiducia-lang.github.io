@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["build","build_data","build_programs","build_system","lay_out"],"struct":["Channel","Const","Env","Field","ForeignFn","LocalVar","Rast","Struct"],"type":["LocalVars"]};

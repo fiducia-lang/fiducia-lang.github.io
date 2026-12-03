@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-d39ba893.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -181,7 +181,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="memory-region-declarations"><a class="header" href="#memory-region-declarations">Memory Region Declarations</a></h1>
-<pre><code class="language-text">MemoryRegionDecl ::= SecurityLabel? 'MemoryRegion' ident '(' size (',' page_size)? (',' phys_addr)? ')' ';'
+<pre><code class="language-text">MemoryRegionDecl ::= SecurityLabel? 'MemoryRegion' ident '(' size (',' page_size?)? (',' phys_addr)? ')' ';'
 size             ::= hex
 page_size        ::= hex      // '0x1000' (4 KiB) | '0x200000' (2 MiB)
 phys_addr        ::= hex
@@ -218,7 +218,7 @@ rather than allocating one.</li>
 <p>The label, if present, comes <strong>before</strong> the <code>MemoryRegion</code> keyword. Omitting
 it is equivalent to writing <code>Low</code>:</p>
 <pre><code class="language-text">MemoryRegion ring_buffer_outer(0x1000, 0x1000);          // Low (default)
-Low MemoryRegion eth0(0x10000, 0x10000, 0x5b040000);     // explicit Low
+Low MemoryRegion eth0(0x10000, 0x1000, 0x5b040000);      // explicit Low
 High MemoryRegion ring_buffer_inner(0x1000, 0x1000);     // High
 High MemoryRegion eth_clk(0x1000, 0x1000, 0x5b200000);   // High MMIO
 </code></pre>
@@ -246,8 +246,8 @@ MemoryRegion packet_buffer_outer(0x200000, 0x200000);
 // Memory-mapped device (4 KiB MMIO, fixed physical address).
 Low MemoryRegion eth_outer_register(0x1000, 0x1000, 0xf000000);
 
-// 64 KiB device register window.
-Low MemoryRegion eth0(0x10000, 0x10000, 0x5b040000);
+// 64 KiB device register window, in 4 KiB pages.
+Low MemoryRegion eth0(0x10000, 0x1000, 0x5b040000);
 
 // High-side region (a `Low` mapping of it is rejected by the
 // information-flow check).

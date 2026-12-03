@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Core data types for the Fiducia language."><title>fic::ast::types - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-17e0aaed.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="fic" data-themes="" data-resource-suffix="" data-rustdoc-version="1.97.1 (8bab26f4f 2026-07-14)" data-channel="1.97.1" data-search-js="search-fd9372ac.js" data-stringdex-js="stringdex-2da4960a.js" data-settings-js="settings-170eb4bf.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-fcd733ba.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-f7c3ffd8.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module types</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../fic/index.html">fic</a><span class="version">2.81.6</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module types</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#page-sizes" title="Page Sizes">Page Sizes</a></li><li><a href="#memory-permissions" title="Memory Permissions">Memory Permissions</a></li><li><a href="#variable-types" title="Variable Types">Variable Types</a></li></ul><h3><a href="#structs">Module Items</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In fic::<wbr>ast</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">fic</a>::<wbr><a href="../index.html">ast</a></div><h1>Module <span>types</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/fic/ast/types.rs.html#1-482">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Core data types for the Fiducia language.</p>
+<p>Defines addresses, page sizes, memory permissions, and the Fiducia type system
+(primitive types, pointers, structs).</p>
+<h3 id="page-sizes"><a class="doc-anchor" href="#page-sizes">§</a>Page Sizes</h3>
+<p>Memory region sizes and virtual addresses must be aligned to one of two page granularities
+(seL4 AArch64):</p>
+<div><table><thead><tr><th>Literal</th><th>Size</th><th>Name</th></tr></thead><tbody>
+<tr><td><code>0x1000</code></td><td>4 KiB</td><td>Small</td></tr>
+<tr><td><code>0x200000</code></td><td>2 MiB</td><td>Large</td></tr>
+</tbody></table>
+</div>
+<p>The page size defaults to <code>0x1000</code> (4 KiB) if omitted.</p>
+<h3 id="memory-permissions"><a class="doc-anchor" href="#memory-permissions">§</a>Memory Permissions</h3>
+<p>Mappings take a permission string literal (case-insensitive, order-insensitive):</p>
+<div><table><thead><tr><th>String</th><th>Access</th></tr></thead><tbody>
+<tr><td><code>"r"</code></td><td>Read-only</td></tr>
+<tr><td><code>"rw"</code></td><td>Read-write</td></tr>
+<tr><td><code>"rx"</code></td><td>Read-execute</td></tr>
+<tr><td><code>"rwx"</code></td><td>Read-write-execute</td></tr>
+<tr><td><code>"x"</code></td><td>Execute-only</td></tr>
+<tr><td><code>"wx"</code></td><td>Write-execute</td></tr>
+</tbody></table>
+</div>
+<p>Write-only (<code>"w"</code>) is rejected. Character order does not matter: <code>"wr"</code> equals <code>"rw"</code>.</p>
+<h3 id="variable-types"><a class="doc-anchor" href="#variable-types">§</a>Variable Types</h3>
+<p>Types are used in top-level variable declarations and process bodies.</p>
+<p><strong>Primitive types:</strong></p>
+<div><table><thead><tr><th>Type</th><th>Width</th><th>Signed</th></tr></thead><tbody>
+<tr><td><code>int</code></td><td>arbitrary</td><td>yes</td></tr>
+<tr><td><code>int8</code></td><td>8-bit</td><td>yes</td></tr>
+<tr><td><code>int16</code></td><td>16-bit</td><td>yes</td></tr>
+<tr><td><code>int32</code></td><td>32-bit</td><td>yes</td></tr>
+<tr><td><code>int64</code></td><td>64-bit</td><td>yes</td></tr>
+<tr><td><code>uint</code></td><td>arbitrary</td><td>no</td></tr>
+<tr><td><code>uint8</code></td><td>8-bit</td><td>no</td></tr>
+<tr><td><code>uint16</code></td><td>16-bit</td><td>no</td></tr>
+<tr><td><code>uint32</code></td><td>32-bit</td><td>no</td></tr>
+<tr><td><code>uint64</code></td><td>64-bit</td><td>no</td></tr>
+<tr><td><code>bool</code></td><td>1-byte</td><td>—</td></tr>
+<tr><td><code>byte</code></td><td>1-byte</td><td>no</td></tr>
+<tr><td><code>Address</code></td><td>platform-width</td><td>—</td></tr>
+</tbody></table>
+</div>
+<p><strong>Struct type:</strong> any identifier not matching a primitive — e.g. <code>MyStruct</code></p>
+<p>Pointer types (<code>ptr&lt;T&gt;</code>) are intentionally absent — all memory access goes
+through named, declared <code>Mapping</code>s.</p>
+</div></details><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Address.html" title="struct fic::ast::types::Address">Address</a></dt><dd>A 64-bit memory address, parsed from hex literals (e.g., <code>0x1000</code>).</dd><dt><a class="struct" href="struct.InvalidPageSize.html" title="struct fic::ast::types::InvalidPageSize">Invalid<wbr>Page<wbr>Size</a></dt><dd>The address does not correspond to a valid <a href="enum.PageSize.html" title="enum fic::ast::types::PageSize"><code>PageSize</code></a>.</dd><dt><a class="struct" href="struct.InvalidPermission.html" title="struct fic::ast::types::InvalidPermission">Invalid<wbr>Permission</a></dt><dd>The string is not a <a href="enum.Permission.html" title="enum fic::ast::types::Permission"><code>Permission</code></a>.</dd></dl><h2 id="enums" class="section-header">Enums<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.ArraySize.html" title="enum fic::ast::types::ArraySize">Array<wbr>Size</a></dt><dd>The length of a fixed-size array type: an integer literal or a reference to
+a declared integer <code>const</code>. Folded to a count by <code>tast</code>
+(<code>tast::ArrayLen</code>).</dd><dt><a class="enum" href="enum.PageSize.html" title="enum fic::ast::types::PageSize">Page<wbr>Size</a></dt><dd>Page sizes supported by seL4 on <code>AArch64</code>.</dd><dt><a class="enum" href="enum.Permission.html" title="enum fic::ast::types::Permission">Permission</a></dt><dd>Memory access permissions for mappings.</dd><dt><a class="enum" href="enum.PrimitiveType.html" title="enum fic::ast::types::PrimitiveType">Primitive<wbr>Type</a></dt><dd>A primitive type in Fiducia.</dd><dt><a class="enum" href="enum.Type.html" title="enum fic::ast::types::Type">Type</a></dt><dd>A complete type in Fiducia — primitive, named struct, or fixed-size array.</dd></dl></section></div></main></body></html>

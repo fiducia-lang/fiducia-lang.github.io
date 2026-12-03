@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-d39ba893.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -216,7 +216,12 @@ it, and a file nothing calls is left out. If two files define the same
 function, the linker takes the first it needs, without an error.</p>
 <p>A protection domain has no C library. Its C may call <code>memcpy</code>, <code>memmove</code>,
 <code>memset</code>, <code>memcmp</code> and <code>bcmp</code>, which fic’s runtime supplies; anything else
-it calls, it brings.</p>
+it calls, it brings. The five are C byte loops, linked into every PD, and
+<code>include/gen/mem.h</code> declares them with ACSL contracts that Frama-C has
+proved of those bodies, so a driver’s proof may call them. The header also
+declares <code>fi_memcpy_u8(uint8_t *dst, const uint8_t *src, size_t n)</code>: the
+five take <code>void *</code>, which Frama-C’s WP follows only for <code>char</code> data, so a
+proof about <code>uint8_t</code> buffers copies with this one.</p>
 <h2 id="from-a-foreign-signature-to-a-fiducia-one"><a class="header" href="#from-a-foreign-signature-to-a-fiducia-one">From a foreign signature to a Fiducia one</a></h2>
 <p>Each called function’s parameter and return types are lowered to
 Fiducia types, on <code>AArch64</code> LP64 widths:</p>

@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-d39ba893.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -198,8 +198,8 @@ and <code>\t</code>. Any other argument is an expression of an integer type, or 
 leaves it out, so no argument may call a function: removing the <code>dbg</code> must
 not change what the event does.
 Put a <code>dbg</code> in an event that does other work, as above. An event that only
-prints does nothing in the model, and <code>fic</code> warns about it when it emits
-the model.</p>
+prints does nothing in the model, and <code>fic</code> warns about it in every mode,
+<code>--check</code> included.</p>
 <p>Each line starts with the name of the protection domain that printed it,
 then <code>: </code>, so <code>dbg("round ", rounds);</code> in <code>ping</code> prints <code>ping: round 3</code>.
 An integer prints in decimal at its full width, a signed one with its

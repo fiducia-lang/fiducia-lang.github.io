@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Boot Initialisation: Init and Setvars - The Fiducia Language Reference</title>
+        <title>Boot Initialisation: Init and Mapping Symbols - The Fiducia Language Reference</title>
 
 
         <!-- Custom HTML head -->
@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-d39ba893.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -180,17 +180,17 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="boot-initialisation-the-microkitinit-process-and-auto-setvars"><a class="header" href="#boot-initialisation-the-microkitinit-process-and-auto-setvars">Boot Initialisation: the <code>microkit.init</code> Process and Auto-Setvars</a></h1>
+                        <h1 id="boot-initialisation-the-microkitinit-process-and-mapping-symbols"><a class="header" href="#boot-initialisation-the-microkitinit-process-and-mapping-symbols">Boot Initialisation: the <code>microkit.init</code> Process and Mapping Symbols</a></h1>
 <p>Boot-time behaviour of a protection domain is expressed in two ways:</p>
 <ol>
 <li><strong>Address binding</strong> is automatic: every <a href="imports-and-mappings.html"><code>Mapping</code></a>
-exports its addresses to the imported C / Pancake implementation through
-a <em>naming convention</em> (the <code>setvar</code> mechanism below). No syntax is
-required.</li>
+exports its addresses to the imported C implementation through a
+<em>naming convention</em> (the <a href="#mapping-symbols">mapping symbols</a> below). No
+syntax is required.</li>
 <li><strong>Boot-time logic</strong> is modelled by an ordinary
 <a href="process-blocks.html">process</a> bound to the platform’s boot entry point
 with <code>@bind(microkit.init)</code> — the model-level counterpart of Microkit’s
-<code>void init(void)</code> entrypoint, which the imported source file implements.</li>
+<code>void init(void)</code> entrypoint, which <code>fic</code> generates.</li>
 </ol>
 <h2 id="the-boot-process"><a class="header" href="#the-boot-process">The boot process</a></h2>
 <p>The boot process is the one annotated <code>@bind(microkit.init)</code>. Its <em>name</em>
@@ -203,7 +203,7 @@ proc Init() {
 </code></pre>
 <p>Microkit calls the PD’s entrypoint exactly once, before any event is
 delivered, so the bound process <strong>must not</strong> contain channel receives or
-IRQ awaits. When it terminates (<code>Skip</code>), control falls through to the
+IRQ awaits; <code>fic</code> does not check this. When it terminates (<code>Skip</code>), control falls through to the
 <a href="process-blocks.html"><code>@bind(microkit.notified)</code></a> event loop — exactly as
 the generated C <code>init()</code> runs the boot body and then arms <code>notified()</code>.</p>
 <p>A <code>@bind(microkit.init)</code> process is <strong>mandatory</strong> for every PD that has a
@@ -215,56 +215,46 @@ optional). A PD with no boot work still declares a no-op:</p>
 <pre><code class="language-text">@bind(microkit.init)
 proc Init() { Skip; }
 </code></pre>
-<p>The <code>@bind(microkit.notified)</code> process, in turn, must be receive-headed if it
-receives at all;
-see <a href="process-blocks.html#annotations-bind">Annotations</a>. Both are checked
-in every mode, <code>--emit=xta</code> included; see
+<p>The <code>@bind(microkit.notified)</code> process, in turn, should be receive-headed if it
+receives at all (a warning otherwise);
+see <a href="process-blocks.html#annotations-bind">Annotations</a>. That both are bound
+is checked in every mode, <code>--emit=xta</code> included; see
 <a href="../semantics/entry-points.html">Entry Points</a>.</p>
-<h2 id="auto-emitted-setvars"><a class="header" href="#auto-emitted-setvars">Auto-emitted setvars</a></h2>
-<p>For every mapping named <code>m</code>, the compiler emits <code>setvar</code> candidates for
-three ELF symbols:</p>
+<h2 id="mapping-symbols"><a class="header" href="#mapping-symbols">Mapping symbols</a></h2>
+<p>For every mapping named <code>m</code>, the generated C of the protection domain has
+these symbols:</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Symbol</th><th>Patched with</th></tr>
+<tr><th>Symbol</th><th>Type</th><th>Value</th></tr>
 </thead>
 <tbody>
-<tr><td><code>m_vaddr</code></td><td>Virtual address where the mapping was installed.</td></tr>
-<tr><td><code>m_paddr</code></td><td>Physical address of the backing region. Always linked: if the region was declared without an explicit <code>phys_addr</code>, the kernel fills it at boot.</td></tr>
-<tr><td><code>m_size</code></td><td>Region size in bytes.</td></tr>
+<tr><td><code>m_vaddr</code></td><td><code>uintptr_t</code></td><td>Virtual address of the mapping, defined with the address <code>fic</code> laid out (or the one pinned).</td></tr>
+<tr><td><code>m_size</code></td><td><code>uint64_t</code></td><td>Region size in bytes, defined with its value.</td></tr>
+<tr><td><code>m_paddr</code></td><td><code>uintptr_t</code></td><td>Physical address of the backing region. Declared only in a PD whose program reads <code>m.paddr</code>, and patched by the Microkit loader (a <code>setvar</code> in the SDF) before the PD starts.</td></tr>
 </tbody>
 </table>
 </div>
-<p>Before image generation (<code>--emit=img</code>), candidates whose symbol is not
-declared in the PD’s compiled ELF are dropped — the implementation only
-receives the symbols it declares. The Microkit loader patches the
-surviving symbols before the PD starts.</p>
+<p><code>fic</code> defines them; the imported C declares the ones it uses <code>extern</code>:</p>
 <pre><code class="language-text">import "include/eth.h" as eth;
 
 Low Mapping ring_buffer(ring_buffer_outer, "rw");
 Low Mapping packet_buffer(packet_buffer_outer, "rw");
 </code></pre>
-<pre><code class="language-c">/* src/eth.c — declared symbols are patched by the loader */
-uintptr_t ring_buffer_vaddr;    /* ← ring_buffer.vaddr  */
-uintptr_t ring_buffer_paddr;    /* ← ring_buffer.paddr  */
-uintptr_t packet_buffer_vaddr;  /* ← packet_buffer.vaddr */
-/* packet_buffer_size not declared → no setvar emitted   */
+<pre><code class="language-c">/* src/eth.c: defined by the generated C, not here */
+extern uintptr_t ring_buffer_vaddr;    /* ring_buffer.vaddr   */
+extern uintptr_t packet_buffer_vaddr;  /* packet_buffer.vaddr */
+extern uint64_t  packet_buffer_size;
 </code></pre>
 <p>Pick mapping names so that <code>&lt;mapping&gt;_vaddr</code> matches the symbol your
-implementation uses.</p>
-<h3 id="derived-values"><a class="header" href="#derived-values">Derived values</a></h3>
-<p><code>setvar</code> only supports literal-substitution patching: it cannot
-evaluate arithmetic. Values derived from a mapping address (for
-example, an offset into a ring buffer) are computed at runtime inside
-the implementation’s <code>init</code> function.</p>
+implementation uses. A channel’s buffer region has no such symbols: only
+<code>fic</code>’s runtime reaches it.</p>
 <h2 id="validation"><a class="header" href="#validation">Validation</a></h2>
 <ul>
 <li>Mapping names must be unique within a PD (checked by name
-resolution); this also guarantees the derived setvar symbols are
-unique.</li>
-<li><code>m_paddr</code> is always linked: when the underlying <code>MemoryRegion</code> has an
-explicit physical address that value is patched in, otherwise the
-kernel assigns one at boot.</li>
+resolution); this also guarantees the derived symbols are unique.</li>
+<li><code>m_paddr</code> exists only where <code>m.paddr</code> is read: see
+<a href="imports-and-mappings.html#a-mappings-addresses">A mapping’s addresses</a>.</li>
 </ul>
 
                     </main>

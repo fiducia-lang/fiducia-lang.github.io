@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Parser for Fiducia processes."><title>fic::parser::process - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-17e0aaed.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="fic" data-themes="" data-resource-suffix="" data-rustdoc-version="1.97.1 (8bab26f4f 2026-07-14)" data-channel="1.97.1" data-search-js="search-fd9372ac.js" data-stringdex-js="stringdex-2da4960a.js" data-settings-js="settings-170eb4bf.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-fcd733ba.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-f7c3ffd8.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module process</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../fic/index.html">fic</a><span class="version">2.81.6</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module process</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#operator-precedence-loosest--tightest" title="Operator precedence (loosest → tightest)">Operator precedence (loosest → tightest)</a></li><li><a href="#limitations" title="Limitations">Limitations</a></li></ul><h3><a href="#functions">Module Items</a></h3><ul class="block"><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In fic::<wbr>parser</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">fic</a>::<wbr><a href="../index.html">parser</a></div><h1>Module <span>process</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/fic/parser/process.rs.html#1-957">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Parser for Fiducia processes.</p>
+<p>Processes appear in <code>.fi</code> files as flat declarations with the <code>proc</code>
+keyword. See <a href="../../ast/process/index.html" title="mod fic::ast::process"><code>crate::ast::process</code></a> for the AST node documentation.</p>
+<div class="example-wrap"><pre class="language-text"><code>proc Notified()      { irq?159 -&gt; Handle_eth(); Notified(); }
+proc Handle_eth()    { handle_irq -&gt; Dispatch(); }
+proc Dispatch()      { [rx] receive -&gt; Skip [] [!rx] cleanup -&gt; Skip; }
+proc Reply(pkt: int) { [pass] o2d!pkt -&gt; Skip [] [!pass] handle_ping -&gt; Skip; }</code></pre></div>
+<p>Every process referenced (<code>Handle_eth</code>, <code>Dispatch</code>) is declared in
+the same file; <code>receive</code>, <code>cleanup</code>, <code>handle_irq</code>, <code>handle_ping</code>
+are computation events declared as <code>evt</code> declarations, and <code>irq</code>,
+<code>o2d</code> are channel names from the surrounding <code>.fis</code>.</p>
+<p>Process names use <code>UpperCamelCase</code>. The header is
+<code>proc Name(args)? { body }</code>, where <code>args</code> use the <code>name: Type</code> form.
+Bodies are enclosed in <code>{}</code> and contain variable declarations (<code>x: Type;</code>)
+interleaved with process expressions, separated by <code>;</code>. Variable declarations
+self-terminate with <code>;</code>; process expressions use <code>;</code> as the body-item
+separator. Assignment statements and external calls belong in <code>evt</code> declarations.</p>
+<h3 id="operator-precedence-loosest--tightest"><a class="doc-anchor" href="#operator-precedence-loosest--tightest">§</a>Operator precedence (loosest → tightest)</h3>
+<ol>
+<li><code>;</code>            — sequential composition (separates body items)</li>
+<li><code>[]</code> / <code>default</code> — external choice; each branch must carry a
+discriminator. The parser checks structurally and recurses
+into <code>Seq</code>’s first item and nested <code>Choice</code>. The only deferred
+case is <code>ProcessRef</code>, where the validator must resolve the
+name. See [<code>is_valid_choice_branch</code>].</li>
+<li><code>[b]</code>          — guard</li>
+<li><code>-&gt;</code>           — event prefix (right-associative; Hoare page 4)</li>
+<li>atoms          — <code>Skip</code>, <code>Div</code>, parens, process reference <code>Name(args)?</code></li>
+</ol>
+<p>Concrete consequences:</p>
+<ul>
+<li><code>e -&gt; P [] e2 -&gt; Q</code> ≡ <code>Choice([Prefix(e, P), Prefix(e2, Q)])</code> —
+the prefix binds tighter than the choice, so each branch is its
+own prefix.</li>
+<li><code>e -&gt; P ; Q</code> ≡ <code>(e -&gt; P) ; Q</code> — prefix tighter than <code>;</code>.</li>
+<li><code>[b] e -&gt; P [] e2 -&gt; Q</code> ≡
+<code>Choice([Guard(b, Prefix(e, P)), Prefix(e2, Q)])</code> — guard binds
+the first branch only. Outer-guarding the whole choice requires
+explicit parens: <code>[b] (e -&gt; P [] e2 -&gt; Q)</code>.</li>
+<li><code>p1 ; p2 [] p3</code> ≡ <code>p1 ; (p2 [] p3)</code> — <code>;</code> is loosest.</li>
+</ul>
+<p>Parenthesisation cuts through: <code>( ... )</code> re-enters at the top of
+the precedence chain (<code>process</code>).</p>
+<h3 id="limitations"><a class="doc-anchor" href="#limitations">§</a>Limitations</h3>
+<p>Argument lists for process invocations and computation event
+references are currently restricted to identifiers (and integer
+literals for IRQ-style channel events).</p>
+</div></details><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.parse.html" title="fn fic::parser::process::parse">parse</a></dt><dd>Parse a process declaration: <code>@bind(...)?  'proc' Name(params) '{' body '}'</code>.</dd></dl></section></div></main></body></html>

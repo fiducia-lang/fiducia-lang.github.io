@@ -35,10 +35,10 @@
             const path_to_root = "";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-d39ba893.js";
+            window.path_to_searchindex_js = "searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-95c1b5de.js"></script>
+        <script src="toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -234,7 +234,8 @@ template and each foreign function’s contract stands for its body, so
 that queries about the whole system (deadlock freedom, ordering,
 reachability) can be model-checked.</li>
 </ul>
-<p>The same checks run whichever output is asked for. Running the model checker
+<p>Parsing, name resolution, typing, tail recursion and entry-point binding
+run for every output; <code>fic --check</code> runs every check. Running the model checker
 and the code verifiers, and building and launching the image, are covered by
 the <a href="https://fiducia-lang.github.io/docs/manual/">manual</a>; this reference
 covers the language those tools read.</p>
@@ -305,7 +306,7 @@ lattice over regions and mappings.</li>
 — the same conventions as the Rust Reference.</li>
 <li>Examples render in <code>text</code> blocks; Fiducia is not Rust, and <code>text</code> keeps
 mdBook’s syntax-highlight neutral.</li>
-<li>Keywords and identifiers are written with backticks in prose (<code>Event</code>,
+<li>Keywords and identifiers are written with backticks in prose (<code>evt</code>,
 <code>eth.send_frame</code>) and as bare tokens inside grammar productions.</li>
 <li>An em-dash (—) separates parenthetical asides, matching the existing
 module-doc style.</li>

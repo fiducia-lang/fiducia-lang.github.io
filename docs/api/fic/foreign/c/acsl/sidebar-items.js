@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Assigns"],"fn":["from_foreign"],"struct":["Behavior","Clause","Ensures","FnSpec","Written"]};

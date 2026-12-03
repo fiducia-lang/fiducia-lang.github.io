@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-d39ba893.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -191,8 +191,8 @@ the only shape supported today; an initialiser (<code>ident: Type = expr;</code>
 reserved but not yet parsed.</p>
 <blockquote>
 <p>🚧 <em>Initialiser syntax (<code>= expr</code>) is reserved but unparsed. For now,
-initialise locals from inside the body, and globals from the imported
-source’s <code>init()</code> function (see <a href="init-process.html">Boot Initialisation</a>).</em></p>
+initialise locals from inside the body, and globals in an event run by
+the <code>@bind(microkit.init)</code> process (see <a href="init-process.html">Boot Initialisation</a>).</em></p>
 </blockquote>
 <h2 id="scopes"><a class="header" href="#scopes">Scopes</a></h2>
 <p>Variables can appear in three positions inside a <code>.fi</code> file:</p>
@@ -206,7 +206,7 @@ or the closing <code>}</code>).</li>
 <li><strong>Process variable</strong> — inside a <a href="process-blocks.html">process body</a>: a
 parameter (<code>proc Drain(pkt: Slot)</code>, read-only, in scope for the whole
 body), a declaration <code>x: T;</code> (in scope for the rest of its sequence),
-or a receive binder <code>c?x</code> on a buffered channel (in scope for the rest
+or a receive binder <code>c?x</code> on a message-passing channel (in scope for the rest
 of its prefix).</li>
 </ul>
 <p>A name in a body is looked up among that body’s own variables first,
@@ -254,9 +254,9 @@ last_irq_ts: uint64;
 
 // Local declarations inside an event body.
 evt handle_packet.|size: int|: {
-    local_buf: uint8[64];     // local
-    ok: bool;                 // local
-    local_buf = eth.alloc();  // assignment uses globals/locals/carriers
+    local_buf: int;               // local
+    ok: bool;                     // local
+    local_buf = eth.alloc(size);  // assignment uses globals/locals/carriers
 }
 </code></pre>
 <h2 id="validation"><a class="header" href="#validation">Validation</a></h2>

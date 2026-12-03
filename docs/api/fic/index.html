@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Fiducia Language Compiler"><title>fic - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-17e0aaed.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="fic" data-themes="" data-resource-suffix="" data-rustdoc-version="1.97.1 (8bab26f4f 2026-07-14)" data-channel="1.97.1" data-search-js="search-fd9372ac.js" data-stringdex-js="stringdex-2da4960a.js" data-settings-js="settings-170eb4bf.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-fcd733ba.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-f7c3ffd8.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate fic</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../fic/index.html">fic</a><span class="version">2.81.6</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#fiducia-language-specification" title="Fiducia Language Specification">Fiducia Language Specification</a><ul><li><a href="#project-layout" title="Project Layout">Project Layout</a></li><li><a href="#comments" title="Comments">Comments</a></li><li><a href="#numeric-literals" title="Numeric Literals">Numeric Literals</a></li></ul></li><li><a href="#quick-start" title="Quick Start">Quick Start</a></li></ul><h3><a href="#modules">Crate Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>fic</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/fic/lib.rs.html#1-132">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Fiducia Language Compiler</p>
+<p>A Rust compiler for the Fiducia language, targeting <a href="https://trustworthy.systems/projects/microkit/">seL4 Microkit</a> systems.
+Fiducia describes system architecture (memory regions, protection domains, channels) in
+<code>.fis</code> files and per-PD implementations (imports, memory mappings) in <code>.fi</code> files, then
+compiles them to the System Description Format (SDF) XML consumed by Microkit.</p>
+<h2 id="fiducia-language-specification"><a class="doc-anchor" href="#fiducia-language-specification">§</a>Fiducia Language Specification</h2>
+<p>Fiducia is a system-architecture language for <a href="https://trustworthy.systems/projects/microkit/">seL4 Microkit</a>
+embedded systems. It separates <em>system structure</em> (memory, isolation domains, channels) from
+<em>per-domain behaviour</em> (imported C/Pancake code, memory mappings, boot-time initialisation).</p>
+<h3 id="project-layout"><a class="doc-anchor" href="#project-layout">§</a>Project Layout</h3>
+<p>A Fiducia project is a directory containing:</p>
+<ul>
+<li>Exactly <strong>one</strong> <code>.fis</code> file — the system description</li>
+<li><strong>One</strong> <code>.fi</code> file per protection domain named in the <code>System</code> declaration
+(filename stem must match the PD name, e.g. <code>eth_outer.fi</code> implements <code>eth_outer</code>)</li>
+<li>The <strong>foreign sources</strong> the programs import (<code>import "c/eth.h" as eth;</code>):
+<code>.h</code>/<code>.c</code> (C), <code>.rs</code> (Rust crate root), <code>.pnk</code> (Pancake). fic reads them
+to learn their exported functions, so <code>eth.send(..)</code> is checked against
+<code>c/eth.h</code> at <code>--check</code> time</li>
+</ul>
+<div class="example-wrap"><pre class="language-text"><code>my_project/
+  system.fis          # system description
+  eth_outer.fi        # implements PD eth_outer
+  eth_inner.fi        # implements PD eth_inner
+  dd.fi               # implements PD dd
+  c/eth.h, c/eth.c    # a driver: the header is the interface, the .c is linked</code></pre></div><h3 id="comments"><a class="doc-anchor" href="#comments">§</a>Comments</h3>
+<p>Both <code>.fis</code> and <code>.fi</code> files support C-style comments:</p>
+<div class="example-wrap"><pre class="language-text"><code>// line comment
+/* block comment */</code></pre></div><h3 id="numeric-literals"><a class="doc-anchor" href="#numeric-literals">§</a>Numeric Literals</h3>
+<p>All addresses, sizes, and priorities are written as integer literals:</p>
+<ul>
+<li><strong>Decimal</strong> — <code>100</code>, <code>254</code>, <code>1000</code></li>
+<li><strong>Hexadecimal</strong> — <code>0x1000</code>, <code>0x200000</code>, <code>0xFE00_0000</code></li>
+<li>Underscores are allowed as digit separators in hex literals: <code>0x3_000_000</code></li>
+</ul>
+<h2 id="quick-start"><a class="doc-anchor" href="#quick-start">§</a>Quick Start</h2>
+<p>Parse a system description:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>input = <span class="string">r#"
+MemoryRegion uart(0x1000);
+ProtectionDomain driver(100);
+ProtectionDomain app(200);
+Chan notify = driver &lt;-&gt; app;
+System = driver ||| app;
+"#</span>;
+
+<span class="kw">let </span>system = fic::parser::parse_system(input).unwrap();
+<span class="macro">assert_eq!</span>(system.protection_domains.len(), <span class="number">2</span>);</code></pre></div>
+<p>Lower to SDF IR and inspect:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>system = fic::parser::parse_system(<span class="string">"ProtectionDomain test(100, 7); MemoryRegion buf(0x1000);"</span>).unwrap();
+<span class="comment">// One program per protection domain, by position; every program binds
+// both kernel entry points, its handler here awaiting the PD's IRQ.
+</span><span class="kw">let </span>programs = <span class="macro">vec!</span>[fic::parser::parse_program(
+    <span class="string">"@bind(microkit.init) proc Init() { Skip; }\n\
+     @bind(microkit.notified) proc Notified() { irq?7 -&gt; Notified(); }"</span>,
+).unwrap()];
+<span class="kw">let </span>rawast = fic::ast::RawAst { system, programs };
+<span class="kw">let </span>(env, tenv) = fic::frontend::data_layer(<span class="kw-2">&amp;</span>rawast).unwrap();
+<span class="kw">let </span>front = fic::frontend::front_end(<span class="kw-2">&amp;</span>rawast, <span class="kw-2">&amp;mut </span>fic::foreign::ForeignModules::new(), env, tenv).unwrap();
+<span class="kw">let </span>args = microkit_tool::argparse::Args {
+  sdf_path: std::path::Path::new(<span class="string">""</span>).to_path_buf(),
+  board: <span class="string">"qemu_virt_aarch64"</span>.to_string(),
+  config: <span class="string">"debug"</span>.to_string(),
+  report_path: std::path::Path::new(<span class="string">"report.txt"</span>).to_path_buf(),
+  capdl_json_path: <span class="prelude-val">None</span>,
+  viper_output_dir: <span class="prelude-val">None</span>,
+  output_path: std::path::Path::new(<span class="string">"test.img"</span>).to_path_buf(),
+  search_paths: <span class="macro">vec!</span>[],
+  requested_image_type: microkit_tool::argparse::RequestedImageType::Unspecified,
+  override_kernel: <span class="prelude-val">None</span>,
+};
+<span class="kw">let </span>sdk = microkit_tool::sdk::Sdk::discover().unwrap();
+<span class="kw">let </span>config = microkit_tool::sel4::Config::build_kernel_config(<span class="kw-2">&amp;</span>args, <span class="kw-2">&amp;</span>sdk).unwrap();
+
+<span class="kw">let </span>sdf = fic::microkit::to_sdf(<span class="kw-2">&amp;</span>config, <span class="kw-2">&amp;</span>front.tenv).unwrap();
+<span class="macro">assert_eq!</span>(sdf.memory_regions.len(), <span class="number">1</span>);
+<span class="macro">assert_eq!</span>(sdf.memory_regions[<span class="number">0</span>].name, <span class="string">"buf"</span>);</code></pre></div>
+<p>Parse a program implementation:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>input = <span class="string">r#"
+import "eth.c" as eth;
+Mapping ring_buffer(ring_buffer_outer, "rw", false);
+"#</span>;
+
+<span class="kw">let </span>program = fic::parser::parse_program(input).unwrap();
+<span class="macro">assert_eq!</span>(program.imports.len(), <span class="number">1</span>);
+<span class="macro">assert_eq!</span>(program.mappings.len(), <span class="number">1</span>);</code></pre></div></div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="ast/index.html" title="mod fic::ast">ast</a></dt><dd>The AST: the nodes the parsers produce for a <code>.fis</code> (the system
+description) and a <code>.fi</code> (a protection domain’s program), one file per
+node family, flat-re-exported here, and <a href="ast/struct.RawAst.html" title="struct fic::ast::RawAst"><code>RawAst</code></a>, the project: the
+one node over both, so neither file imports the other. <code>parser/</code>
+depends on this module, never the reverse.</dd><dt><a class="mod" href="base/index.html" title="mod fic::base">base</a></dt><dd><code>base</code>, what every layer after resolution shares: the ids and arenas
+(<code>id.rs</code>), a <code>dbg</code> argument (<code>dbg.rs</code>), a type as written with its names resolved (<code>types.rs</code>), the
+references a body’s names resolve to (<code>refs.rs</code>), and the declarations
+resolution fixes and typing never changes (<code>env.rs</code>). <code>rast</code> and <code>tast</code>
+each define the declarations that change between them; neither owns
+these.</dd><dt><a class="mod" href="c_backend/index.html" title="mod fic::c_backend">c_<wbr>backend</a></dt><dd>The C backend: each PD’s translation unit, its <code>Orchestration</code> printed
+as one C state machine.</dd><dt><a class="mod" href="ccfg/index.html" title="mod fic::ccfg">ccfg</a></dt><dd>The communicating control-flow graph (Ccfg), the IR every backend
+reads.</dd><dt><a class="mod" href="emit/index.html" title="mod fic::emit">emit</a></dt><dd>Emit targets: lower the compiled AST to output formats.</dd><dt><a class="mod" href="error/index.html" title="mod fic::error">error</a></dt><dd>Compiler diagnostic types for the Fiducia language.</dd><dt><a class="mod" href="foreign/index.html" title="mod fic::foreign">foreign</a></dt><dd>Foreign declarations: the functions a program can call through an
+<code>import "file" as alias;</code>, and the readers that produce them from
+the imported source. No toolchain is embedded beyond what a reader
+itself needs (libclang for C; the Pancake reader and this module’s own
+types need nothing).</dd><dt><a class="mod" href="frontend/index.html" title="mod fic::frontend">frontend</a></dt><dd>The front end: a project parsed (<a href="frontend/fn.parse.html" title="fn fic::frontend::parse"><code>parse</code></a>), resolved (<a href="frontend/fn.resolve.html" title="fn fic::frontend::resolve"><code>resolve</code></a>) and
+typed (<a href="frontend/fn.front_end.html" title="fn fic::frontend::front_end"><code>front_end</code></a>), printing the progress lines. Contracts
+(<a href="frontend/fn.contracts.html" title="fn fic::frontend::contracts"><code>contracts</code></a>), information flow and WF2 run only for the targets that
+need them.</dd><dt><a class="mod" href="microkit/index.html" title="mod fic::microkit">microkit</a></dt><dd>seL4 Microkit, the platform fic targets: a PD’s kernel entry points
+(<a href="microkit/struct.EntryPoints.html" title="struct fic::microkit::EntryPoints"><code>EntryPoints</code></a>), the system as Microkit’s SDF (<a href="microkit/fn.to_sdf.html" title="fn fic::microkit::to_sdf"><code>to_sdf</code></a>) and the
+bootable image built from both (<a href="microkit/struct.Image.html" title="struct fic::microkit::Image"><code>Image</code></a>).</dd><dt><a class="mod" href="middle/index.html" title="mod fic::middle">middle</a></dt><dd>The middle end (<a href="middle/fn.middle.html" title="fn fic::middle::middle"><code>middle</code></a>): the typed AST lowered to every program’s
+graphs, and the checks and passes over them. The backends read what it
+returns.</dd><dt><a class="mod" href="parser/index.html" title="mod fic::parser">parser</a></dt><dd>Parser module for the Fiducia language</dd><dt><a class="mod" href="rast/index.html" title="mod fic::rast">rast</a></dt><dd><code>rast</code>, the resolved AST: the program as written, with every name an
+id.</dd><dt><a class="mod" href="tast/index.html" title="mod fic::tast">tast</a></dt><dd><code>tast</code>, the typed AST: <code>rast</code> with every declaration and expression
+carrying its type, as two parts: <a href="tast/env/struct.TyEnv.html" title="struct fic::tast::env::TyEnv"><code>TyEnv</code></a>, the typed environment
+(the declarations), and <a href="tast/program/type.Bodies.html" title="type fic::tast::program::Bodies"><code>Bodies</code></a>, the typed bodies.</dd><dt><a class="mod" href="ty/index.html" title="mod fic::ty">ty</a></dt><dd>What <code>tast</code>’s types are built from: <a href="ty/foreign/index.html" title="mod fic::ty::foreign"><code>foreign</code></a> lowers foreign-language
+spellings to fic scalars, one implementation per language; <a href="ty/width/index.html" title="mod fic::ty::width"><code>width</code></a>
+is a fic width’s Rust integer type, and <a href="ty/value/index.html" title="mod fic::ty::value"><code>value</code></a> a constant’s value in
+it.</dd><dt><a class="mod" href="wfcheck/index.html" title="mod fic::wfcheck">wfcheck</a></dt><dd>The well-formedness checks (<code>WellFormed.lean</code>, <code>Microkit.lean</code>): the
+hypotheses of the flattening theorem and the backends that no typing rule
+states.</dd><dt><a class="mod" href="xta_backend/index.html" title="mod fic::xta_backend">xta_<wbr>backend</a></dt><dd>The XTA backend: the UPPAAL timed-automata model (<code>--emit=xta</code>).</dd></dl><script type="text/json" id="notable-traits-data">{"&[u8]":"<h3>Notable traits for <code>&amp;[<a class=\"primitive\" href=\"https://doc.rust-lang.org/1.97.1/std/primitive.u8.html\">u8</a>]</code></h3><pre><code><div class=\"where\">impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.97.1/std/io/trait.Read.html\" title=\"trait std::io::Read\">Read</a> for &amp;[<a class=\"primitive\" href=\"https://doc.rust-lang.org/1.97.1/std/primitive.u8.html\">u8</a>]</div>"}</script></section></div></main></body></html>

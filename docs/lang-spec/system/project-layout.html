@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-d39ba893.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -221,7 +221,8 @@ unless <code>-o</code> says so:</p>
 </thead>
 <tbody>
 <tr><td><code>include/gen/types.h</code></td><td><code>fic</code>, <code>--check</code> included</td><td>the data layer as C: structs with <code>_Static_assert</code> layout checks, constants</td></tr>
-<tr><td><code>include/gen/types.pnk</code></td><td>the same, when a program imports Pancake</td><td>the same constants and structs for Pancake</td></tr>
+<tr><td><code>include/gen/types.pnk</code></td><td>the same, when a program imports Pancake</td><td>the same constants for Pancake</td></tr>
+<tr><td><code>include/gen/mem.h</code></td><td>the same, when a program imports C</td><td>the memory routines of a PD’s runtime, with their contracts</td></tr>
 <tr><td><code>build/</code></td><td><code>--emit=c</code>, <code>fire build</code></td><td>the generated C (<code>build/gen/</code>), the image and the UPPAAL model</td></tr>
 <tr><td><code>&lt;dir&gt;.xta</code>, <code>&lt;dir&gt;.dot</code></td><td><code>fic --emit=xta</code>, <code>--emit=dot</code></td><td>the UPPAAL model and the topology graph, named after the project directory <code>&lt;dir&gt;</code></td></tr>
 </tbody>

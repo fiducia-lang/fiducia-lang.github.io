@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["INCLUDE_DIR","MARKER"],"enum":["ForeignKind","ForeignLang","ForeignType"],"fn":["export","extract","load","parse"],"mod":["c","calls","contract","pnk"],"struct":["Annotation","ForeignContract","ForeignFn","ForeignFnRef","ForeignModule","ForeignModules","ForeignParam","Link"],"trait":["Header","Lift","Reader"]};

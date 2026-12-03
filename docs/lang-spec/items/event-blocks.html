@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "rust";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "../searchindex-d39ba893.js";
+            window.path_to_searchindex_js = "../searchindex-2698f28d.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-95c1b5de.js"></script>
+        <script src="../toc-85c825ca.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -191,7 +191,8 @@ top level of a <code>.fi</code> file using the <code>evt</code> keyword. Process
 it by name on the left of a prefix (<code>my_event -&gt; ...</code>).</p>
 <p><code>evt</code> declarations and <code>proc</code> definitions may appear in any order in a
 <code>.fi</code> file: a process can use an event declared below it.</p>
-<p>Computation events are one of three event kinds in CoreFi (paper §4.2);
+<p>Computation events are one of three event kinds in CoreFi
+(<a href="https://arxiv.org/abs/2611.40661">paper</a> §4.2);
 the other two — <em>channel events</em> (<code>c?x</code> / <code>c!e</code>, or <code>c?</code> / <code>c!</code>) and <em>hardware-interrupt
 events</em> (<code>irq?N</code> / <code>irq!N</code>) — are inline atoms that appear in process
 bodies and have no top-level declaration.</p>
@@ -201,9 +202,9 @@ assignments and external calls, plus optional carrier parameters. The
 block executes as a single transition in the labelled-transition system —
 processes can prefix on it (<code>my_event -&gt; ...</code>) but cannot observe it
 mid-flight.</p>
-<p>Names follow <code>snake_case</code> and start with a lowercase letter. This both
-signals intent and lets the parser disambiguate between a computation
-event reference and a sub-process reference (which uses <code>UpperCamelCase</code>).</p>
+<p>Names follow <code>snake_case</code> by convention, which sets a computation event
+reference apart from a sub-process reference (<code>UpperCamelCase</code>, with
+parentheses). The parser accepts any identifier as an event name.</p>
 <h3 id="body"><a class="header" href="#body">Body</a></h3>
 <p>After the <code>:</code>, the body is either one <a href="variable-declarations.html">statement</a>
 (a local variable declaration, an assignment, an external function call or
@@ -260,7 +261,7 @@ to carry mutable scratch within one invocation, declare a local variable.</p>
 <pre><code class="language-text">EventRef ::= ident ('.' ident)*
 </code></pre>
 <p>A process runs an event by naming it, followed by one <code>.ident</code> per
-carrier, written without whitespace around the dots. The identifiers are
+carrier, by convention without whitespace around the dots. The identifiers are
 the process’s own variables (a parameter, a receive binder, a declaration
 or a global), supplied in the order the event declares its carriers:</p>
 <pre><code class="language-text">evt forward.|pkt: Slot|: { ... }
@@ -302,9 +303,9 @@ domains. The channel name on the LHS is resolved against the <a href="../system/
 declarations</a> in the surrounding <code>.fis</code>.</p>
 <p>Channel events appear inline inside <a href="process-blocks.html">process expressions</a>
 — they have no top-level declaration.</p>
-<p>A <a href="../system/channels.html">message-passing channel</a> carries a value; today
-that is a buffered channel (<code>via r&lt;T&gt;</code>), whose type <code>T</code> is the value’s. On
-it the receive form
+<p>A <a href="../system/channels.html">message-passing channel</a> carries a value: a
+buffered channel (<code>via r&lt;T&gt;</code>) or a <code>Sync Chan&lt;T&gt;</code>, whose type <code>T</code> is the
+value’s. On it the receive form
 <code>c?x</code> binds the incoming value to <code>x</code> for the rest of that prefix only
 (<code>c?x -&gt; P</code>): the binder is gone at the next <code>;</code>, and a referenced
 process does not see it unless it is passed as an argument
@@ -312,7 +313,7 @@ process does not see it unless it is passed as an argument
 of type <code>T</code>. A signalling channel is a Microkit notification, which
 carries no value: its events are <code>c?</code> and <code>c!</code>, and a value or binder on
 it is an error (<code>channel 'ball' carries no value</code>),
-as is leaving one off a buffered channel.</p>
+as is leaving one off a message-passing channel.</p>
 <h3 id="no-selective-receive"><a class="header" href="#no-selective-receive">No selective receive</a></h3>
 <p>The RHS of <code>?</code> is always a single identifier (a binder), never a value
 pattern. Traditional CSP / CSP# accepts <code>c?ACK</code> as “wait only for the
@@ -321,7 +322,7 @@ ever produces the matching value, conflicting with CoreFi’s deadlock-
 freedom story (paper §4.1 Wf1). The same expressiveness is recovered by
 binding then guarding:</p>
 <pre><code class="language-text">// Recommended.
-c?msg -&gt; [msg == ACK] handle_ack -&gt; Skip [] [msg == NACK] handle_nack -&gt; Skip
+c?msg -&gt; ([msg == ACK] handle_ack -&gt; Skip [] [msg == NACK] handle_nack -&gt; Skip default Skip)
 </code></pre>
 <h3 id="send-payload-style"><a class="header" href="#send-payload-style">Send-payload style</a></h3>
 <p>The RHS of <code>!</code> accepts any <code>Expr</code> — the parser does not reject a call
