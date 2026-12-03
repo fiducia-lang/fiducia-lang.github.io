@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fic, the Fiducia compiler, is open source — Fiducia Blog</title>
+  <meta name="description" content="The Fiducia compiler fic, its build tool fire, the language server, the demos and the documentation sources are public on GitHub under Apache 2.0.">
+  <meta property="og:title" content="fic, the Fiducia compiler, is open source">
+  <meta property="og:description" content="The compiler, the build tool, the language server, the demos and the documentation sources, public under Apache 2.0.">
+  <meta property="og:url" content="https://fiducia-lang.github.io/blog/fic-open-source.html">
+  <meta property="og:type" content="article">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/site.css?v=202612032300">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a href="../" class="logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="6" fill="#1e293b"/><path d="M7 14h9" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round"/><path d="M14 9l6 5-6 5" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="logo-name">Fiducia<small>Secure and deadlock-free by construction</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="./" aria-current="page">Blog</a>
+        <a href="../about/">About</a>
+        <a href="../docs/">Docs</a>
+        <a href="https://github.com/fiducia-lang" class="nav-icon" aria-label="Fiducia on GitHub" title="Fiducia on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a href="../docs/manual/installation.html" class="btn btn-primary btn-sm">Install</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="max-width: 800px">
+    <article>
+      <header style="padding: 64px 0 28px">
+        <p class="eyebrow"><a href="./">&larr; Blog</a></p>
+        <p class="mono muted" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; font-size: 12px"><span class="tag tag-post">Post</span>3 Dec 2026 · Open source</p>
+        <h1 style="margin: 0 0 16px; font-size: 40px; line-height: 1.15; text-align: left">fic, the Fiducia compiler, is open source</h1>
+        <p class="lead" style="margin: 0; text-align: left; hyphens: manual; -webkit-hyphens: manual">The toolchain you could already download is now a repository you can read, build and contribute to.</p>
+        <p style="margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 8px">
+          <a class="btn btn-primary btn-sm" href="https://github.com/fiducia-lang/fic">fic on GitHub</a>
+          <a class="btn btn-secondary btn-sm" href="../docs/manual/installation.html">Install the binaries</a>
+        </p>
+      </header>
+
+      <p>The source of the Fiducia toolchain is public at <a href="https://github.com/fiducia-lang/fic">github.com/fiducia-lang/fic</a>, under the Apache License 2.0. It follows <a href="corefi-arxiv.html">the CoreFi paper and fidus</a>, the Lean 4 formalisation, which became public a few days earlier under the same licence.</p>
+
+      <h2 style="font-size: 26px; margin: 40px 0 12px">What is in the repository</h2>
+      <ul style="color: var(--text-2); padding-left: 22px; display: flex; flex-direction: column; gap: 8px">
+        <li><b style="color: var(--text)">fic, the compiler.</b> It checks a system written in Fiducia, compiles it for seL4 Microkit, and autoformalises it into a state machine for model checking, so the formal model and the implementation evolve together.</li>
+        <li><b style="color: var(--text)">fire, the build tool.</b> <code>fire build</code>, <code>fire run</code> and <code>fire verify</code> build a project's image and UPPAAL model, run it in QEMU, and check the model.</li>
+        <li><b style="color: var(--text)">Editor support.</b> The language server <code>fic-lsp</code> and the VS Code extension.</li>
+        <li><b style="color: var(--text)">Demos.</b> Ping-pong with ACSL contracts in C and with Viper contracts in Pancake, the data diode, a buffered ring, a timer driver and a four-domain ethernet system. Each has its own walkthrough.</li>
+        <li><b style="color: var(--text)">The documentation sources.</b> The <a href="../docs/lang-spec/">language reference</a> and the <a href="../docs/manual/">user manual</a> on this site are built from the repository, and the compiler's <a href="../docs/api/fic/">API documentation</a> is now published here too.</li>
+      </ul>
+
+      <h2 style="font-size: 26px; margin: 40px 0 12px">Try it</h2>
+      <p>The pre-built binaries are still the quickest way in. <a href="../docs/manual/installation.html">Install them</a>, clone the repository for its demos, and build one:</p>
+      <pre class="mono" style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; text-align: left">git clone https://github.com/fiducia-lang/fic
+cd fic
+fire build demo/datadiode/    # the image and the UPPAAL model
+fire run demo/datadiode/      # build and run it in QEMU
+fire verify demo/datadiode/   # check the model with verifyta</pre>
+      <p>The <a href="../docs/manual/tutorial.html">tutorial</a> builds the same data diode file by file.</p>
+
+      <h2 style="font-size: 26px; margin: 40px 0 12px">How it relates to the proofs</h2>
+      <p>The language and the compiler were developed together with <a href="https://github.com/fiducia-lang/fidus">fidus</a>. The implementation is checked against the formalisation informally: no proof connects the two yet. Certified compilation is work in progress.</p>
+
+      <h2 style="font-size: 26px; margin: 40px 0 12px">Contributing</h2>
+      <p><a href="https://github.com/fiducia-lang/fic/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> covers the development setup, the tests and the pull-request workflow. Bug reports and questions are welcome as <a href="https://github.com/fiducia-lang/fic/issues">issues</a>, and release notes are on the <a href="https://github.com/fiducia-lang/fic/releases">GitHub Releases</a> page.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="brand">
+        <b>Fiducia</b>
+        <p>School of Computing, The Australian National University. Supported by Trustworthy Systems and Skykraft.</p>
+      </div>
+      <div class="col">
+        <b>Site</b>
+        <a href="../blog/">Blog</a>
+        <a href="../about/">About</a>
+        <a href="../docs/">Docs</a>
+      </div>
+      <div class="col">
+        <b>Get started</b>
+        <a href="../docs/manual/installation.html">Installation</a>
+        <a href="../releases/">Releases</a>
+      </div>
+      <div class="col">
+        <b>Contact</b>
+        <a href="mailto:alex.potanin@anu.edu.au">alex.potanin@anu.edu.au</a>
+        <a href="mailto:yan.liu@anu.edu.au">yan.liu@anu.edu.au</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

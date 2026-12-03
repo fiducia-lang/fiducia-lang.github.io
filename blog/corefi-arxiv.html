@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoreFi is on arXiv, and its Lean 4 proofs are open source — Fiducia Blog</title>
+  <meta name="description" content="The CoreFi paper, the core calculus behind Fiducia, is on arXiv, and fidus, its Lean 4 mechanisation, is open source under Apache 2.0.">
+  <meta property="og:title" content="CoreFi is on arXiv, and its Lean 4 proofs are open source">
+  <meta property="og:description" content="The core calculus behind Fiducia, with machine-checked deadlock freedom and determinism for every well-formed system.">
+  <meta property="og:url" content="https://fiducia-lang.github.io/blog/corefi-arxiv.html">
+  <meta property="og:type" content="article">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/site.css?v=202612032300">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a href="../" class="logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="6" fill="#1e293b"/><path d="M7 14h9" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round"/><path d="M14 9l6 5-6 5" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="logo-name">Fiducia<small>Secure and deadlock-free by construction</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="./" aria-current="page">Blog</a>
+        <a href="../about/">About</a>
+        <a href="../docs/">Docs</a>
+        <a href="https://github.com/fiducia-lang" class="nav-icon" aria-label="Fiducia on GitHub" title="Fiducia on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a href="../docs/manual/installation.html" class="btn btn-primary btn-sm">Install</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="max-width: 800px">
+    <article>
+      <header style="padding: 64px 0 28px">
+        <p class="eyebrow"><a href="./">&larr; Blog</a></p>
+        <p class="mono muted" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; font-size: 12px"><span class="tag tag-publication">Publication</span>2 Dec 2026 · Yan Liu and Alex Potanin</p>
+        <h1 style="margin: 0 0 16px; font-size: 40px; line-height: 1.15; text-align: left">CoreFi is on arXiv, and its Lean 4 proofs are open source</h1>
+        <p class="lead" style="margin: 0; text-align: left; hyphens: manual; -webkit-hyphens: manual">The core calculus behind Fiducia now has a paper you can read and a mechanisation you can build.</p>
+        <p style="margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 8px">
+          <a class="btn btn-primary btn-sm" href="https://arxiv.org/abs/2611.40661">Read the paper on arXiv</a>
+          <a class="btn btn-secondary btn-sm" href="https://github.com/fiducia-lang/fidus">fidus on GitHub</a>
+        </p>
+      </header>
+
+      <p>Two things became public this week. The paper <a href="https://arxiv.org/abs/2611.40661"><i>CoreFi: A Core Calculus for Embedded Systems with Bounded Shared-Memory Channels</i></a> is on arXiv as <span class="mono">arXiv:2611.40661</span>. And <a href="https://github.com/fiducia-lang/fidus">fidus</a>, the Lean 4 formalisation that the paper's theorems are checked in, is open source under the Apache License 2.0.</p>
+
+      <h2 style="font-size: 26px; margin: 40px 0 12px">What the paper is about</h2>
+      <p>Embedded systems are built from components that compute on private state and talk over bounded buffers in shared memory. A component has to keep running rather than wait on a slower one, so a sender drops a message when the buffer is full, and a receiver blocks when it is empty. Process calculi usually model such channels as queues that block the sender, and C code mixes computation and communication so closely that the message-passing protocol is hard to recover for verification.</p>
+      <p>CoreFi is a core calculus, derived from CSP, that addresses both:</p>
+      <ul style="color: var(--text-2); padding-left: 22px; display: flex; flex-direction: column; gap: 8px">
+        <li><b style="color: var(--text)">Channels as embedded practice has them.</b> A full buffer drops, an empty one blocks.</li>
+        <li><b style="color: var(--text)">Computation events.</b> CSP's abstract events are extended with calls to foreign functions, so a component's program is an orchestration of its communication and computation events.</li>
+        <li><b style="color: var(--text)">Composition by the kernel's scheduling rule.</b> Components are composed by one rule that says when a component runs its body next, not by a parallel operator. The paper instantiates it on the verified microkernel seL4 and its Microkit framework.</li>
+        <li><b style="color: var(--text)">Deadlock freedom and determinism.</b> Both are proved for every well-formed system: one whose communication dependencies are acyclic and whose guarded choices partition the state space.</li>
+        <li><b style="color: var(--text)">A smaller model of global behaviour.</b> Computation events change only local state, so they can be absorbed into big steps. A refinement relation guarantees that trace properties proved on the abstracted state space hold of the complete one.</li>
+      </ul>
+
+      <h2 style="font-size: 26px; margin: 40px 0 12px">fidus: the proofs, in Lean 4</h2>
+      <p><i>Fīdūcia</i> is Latin for trust, and <i>fīdus</i> for trustworthy. The <a href="https://github.com/fiducia-lang/fidus">fidus</a> repository is where the trust is earned by proof. It has no <code>sorry</code>, and its main theorems depend only on Lean's standard axioms. It mechanises:</p>
+      <ul style="color: var(--text-2); padding-left: 22px; display: flex; flex-direction: column; gap: 8px">
+        <li><b style="color: var(--text)">The calculus.</b> Syntax, the local and global labelled transition systems, and well-formedness, with preservation, deadlock freedom and determinism proved over the global semantics on Microkit.</li>
+        <li><b style="color: var(--text)">Microkit.</b> Entry points, the scheduler, protected procedure calls and notifications, including that no wake-up is lost.</li>
+        <li><b style="color: var(--text)">The control-flow graph.</b> Each entry point's body is flattened to a graph that is bisimilar to its local semantics.</li>
+        <li><b style="color: var(--text)">The runtime ring buffer.</b> The buffer fic's runtime uses for an async channel is specified as a bounded FIFO queue and proved linearizable, with fic's index arithmetic translated from its Rust source by Aeneas.</li>
+      </ul>
+      <p>The translation to UPPAAL's timed automata is not mechanised yet. The repository stands alone and will keep developing beyond the paper. To build it, install <a href="https://github.com/leanprover/elan">elan</a> and run:</p>
+      <pre class="mono" style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; text-align: left">git clone https://github.com/fiducia-lang/fidus
+cd fidus
+lake exe cache get   # mathlib's prebuilt files
+lake build CoreFi</pre>
+
+      <h2 style="font-size: 26px; margin: 40px 0 12px">Cite</h2>
+      <pre class="mono" style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; text-align: left">@misc{liu2026corefi,
+  title         = {CoreFi: A Core Calculus for Embedded Systems
+                   with Bounded Shared-Memory Channels},
+  author        = {Liu, Yan and Potanin, Alex},
+  year          = {2026},
+  eprint        = {2611.40661},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.PL}
+}</pre>
+
+      <p style="margin-top: 32px">Questions and issues are welcome on <a href="https://github.com/fiducia-lang/fidus/issues">GitHub</a>. All our papers are listed under <a href="../docs/publications/">Publications</a>.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="brand">
+        <b>Fiducia</b>
+        <p>School of Computing, The Australian National University. Supported by Trustworthy Systems and Skykraft.</p>
+      </div>
+      <div class="col">
+        <b>Site</b>
+        <a href="../blog/">Blog</a>
+        <a href="../about/">About</a>
+        <a href="../docs/">Docs</a>
+      </div>
+      <div class="col">
+        <b>Get started</b>
+        <a href="../docs/manual/installation.html">Installation</a>
+        <a href="../releases/">Releases</a>
+      </div>
+      <div class="col">
+        <b>Contact</b>
+        <a href="mailto:alex.potanin@anu.edu.au">alex.potanin@anu.edu.au</a>
+        <a href="mailto:yan.liu@anu.edu.au">yan.liu@anu.edu.au</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

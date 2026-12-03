@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/site.css?v=202611170935">
+  <link rel="stylesheet" href="assets/site.css?v=202612032300">
 </head>
 <body>
   <header class="site-header">
@@ -37,88 +37,81 @@
     </div>
   </header>
 
+  <!-- Fiducia and its vision -->
+  <section class="container intro" style="padding-top: 64px; padding-bottom: 0">
+    <div style="text-align: center">
+      <h1 style="margin: 0 0 12px; font-size: clamp(44px, 5.4vw, 68px); line-height: 1.05; letter-spacing: -0.03em">Fiducia</h1>
+      <p style="margin: 0 0 14px; font-size: clamp(19px, 2vw, 26px); font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; color: var(--text); text-align: center; hyphens: manual; -webkit-hyphens: manual">Trusted agentic development, continuously verified.</p>
+      <p class="mono" style="margin: 0; font-size: 14px; letter-spacing: 0.02em; color: var(--text-dim); text-align: center; hyphens: manual; -webkit-hyphens: manual">Code, formalise, verify, repair. Then build.</p>
+    </div>
+  </section>
+
+  <!-- Techniques -->
+  <section class="container hero" style="padding-top: 8px; padding-bottom: 0">
+    <ul class="keywords" data-cloud aria-label="Techniques Fiducia uses">
+      <li data-ring="agent" data-w="3" class="c-agent">Claude Code</li>
+      <li data-ring="agent" data-w="2" class="c-agent">Aristotle</li>
+      <li data-ring="agent" data-w="2" class="c-agent">Codex</li>
+      <li data-ring="agent" data-w="2" class="c-agent">AlphaProof</li>
+      <li data-ring="agent" data-w="2" class="c-agent">Cursor</li>
+      <li data-ring="atp" data-w="4" class="c-atp">Model checking</li>
+      <li data-ring="itp" data-w="4" class="c-itp">ITP</li>
+      <li data-ring="atp" data-w="3" class="c-atp">Design by contract</li>
+      <li data-ring="core" data-w="5" class="c-blue">Continuous verification</li>
+      <li data-ring="language" data-w="3" class="c-lang">Info-flow types</li>
+      <li data-ring="agent" data-w="3" class="c-agent">Autoformalisation</li>
+      <li data-ring="language" data-w="3" class="c-lang">Deadlock freedom</li>
+      <li data-ring="itp" data-w="3" class="c-itp">seL4</li>
+      <li data-ring="itp" data-w="3" class="c-itp">CakeML</li>
+      <li data-ring="language" data-w="2" class="c-lang">Determinism</li>
+      <li data-ring="language" data-w="3" class="c-lang">Orchestration</li>
+      <li data-ring="agent" data-w="3" class="c-agent">Program repair</li>
+      <li data-ring="language" data-w="2" class="c-lang">Process algebra</li>
+      <li data-ring="language" data-w="2" class="c-lang">CoreFi</li>
+      <li data-ring="atp" data-w="1" class="c-atp">UPPAAL</li>
+      <li data-ring="atp" data-w="2" class="c-atp">Kani</li>
+      <li data-ring="itp" data-w="2" class="c-itp">Aeneas</li>
+      <li data-ring="itp" data-w="1" class="c-itp">Lean 4</li>
+      <li data-ring="atp" data-w="1" class="c-atp">Frama-C</li>
+      <li data-ring="atp" data-w="1" class="c-atp">Viper</li>
+      <li data-ring="language" data-w="1" class="c-lang">Pancake</li>
+      <li data-ring="language" data-w="1" class="c-lang">Rust</li>
+      <li data-ring="language" data-w="3" class="c-lang">C</li>
+    </ul>
+    <ul class="ring-legend" aria-label="What the rings mean">
+      <li class="lg-itp"><b>ITP</b> interactive theorem proving</li>
+      <li class="lg-atp"><b>ATP</b> automated proving, model checking and tools</li>
+      <li class="lg-agent"><b>Agents</b> coding and proof agents</li>
+      <li class="lg-lang"><b>Language</b> language design and guarantees</li>
+    </ul>
+  </section>
+
   <div class="container with-sidebar">
     <main>
 
-      <!-- Vision -->
-      <section class="hero" style="padding: 80px 0 56px">
-        <p class="eyebrow">Vision</p>
-        <h1 style="margin: 0 0 28px; font-size: clamp(28px, 3vw, 38px); line-height: 1.15; letter-spacing: -0.025em">Trusted agentic development, continuously verified.</h1>
-        <ul class="keywords" data-cloud aria-label="Techniques Fiducia uses">
-          <li data-ring="agent" data-w="3" class="c-agent">Claude Code</li>
-          <li data-ring="agent" data-w="2" class="c-agent">Aristotle</li>
-          <li data-ring="agent" data-w="2" class="c-agent">Codex</li>
-          <li data-ring="agent" data-w="2" class="c-agent">AlphaProof</li>
-          <li data-ring="agent" data-w="2" class="c-agent">Cursor</li>
-          <li data-ring="atp" data-w="4" class="c-atp">Model checking</li>
-          <li data-ring="itp" data-w="4" class="c-itp">ITP</li>
-          <li data-ring="atp" data-w="3" class="c-atp">Design by contract</li>
-          <li data-ring="core" data-w="5" class="c-blue">Continuous verification</li>
-          <li data-ring="language" data-w="3" class="c-lang">Info-flow types</li>
-          <li data-ring="agent" data-w="3" class="c-agent">Autoformalisation</li>
-          <li data-ring="language" data-w="3" class="c-lang">Deadlock freedom</li>
-          <li data-ring="itp" data-w="3" class="c-itp">seL4</li>
-          <li data-ring="itp" data-w="3" class="c-itp">CakeML</li>
-          <li data-ring="language" data-w="2" class="c-lang">Determinism</li>
-          <li data-ring="language" data-w="3" class="c-lang">Orchestration</li>
-          <li data-ring="agent" data-w="3" class="c-agent">Program repair</li>
-          <li data-ring="language" data-w="2" class="c-lang">Process algebra</li>
-          <li data-ring="language" data-w="2" class="c-lang">CoreFi</li>
-          <li data-ring="atp" data-w="1" class="c-atp">UPPAAL</li>
-          <li data-ring="atp" data-w="2" class="c-atp">Kani</li>
-          <li data-ring="itp" data-w="2" class="c-itp">Aeneas</li>
-          <li data-ring="itp" data-w="1" class="c-itp">Lean 4</li>
-          <li data-ring="atp" data-w="1" class="c-atp">Frama-C</li>
-          <li data-ring="atp" data-w="1" class="c-atp">Viper</li>
-          <li data-ring="language" data-w="1" class="c-lang">Pancake</li>
-          <li data-ring="language" data-w="1" class="c-lang">Rust</li>
-          <li data-ring="language" data-w="3" class="c-lang">C</li>
-        </ul>
-        <ul class="ring-legend" aria-label="What the rings mean">
-          <li class="lg-itp"><b>ITP</b> interactive theorem proving</li>
-          <li class="lg-atp"><b>ATP</b> automated proving, model checking and tools</li>
-          <li class="lg-agent"><b>Agents</b> coding and proof agents</li>
-          <li class="lg-lang"><b>Language</b> language design and guarantees</li>
-        </ul>
-        <div style="display: flex; flex-wrap: wrap; gap: 12px">
-          <a href="#how" class="btn btn-dark">How it works</a>
-          <a href="#example" class="btn btn-secondary">Walk through an example</a>
-        </div>
-        <div class="oneliner" data-oneliner>
-          <div class="oneliner-head" role="group" aria-label="Platform">
-            <span>install</span>
-            <button type="button" aria-pressed="true" data-cmd="curl -fsSL https://fiducia-lang.github.io/releases/v2.81.1/fic-macos-arm64-2.81.1.tar.gz | tar -xz">macOS arm64</button>
-            <button type="button" aria-pressed="false" data-cmd="curl -fsSL https://fiducia-lang.github.io/releases/v2.81.1/fic-linux-x86-64-2.81.1.tar.gz | tar -xz">Linux x86-64</button>
-          </div>
-          <div class="oneliner-body">
-            <code data-oneliner-cmd>curl -fsSL https://fiducia-lang.github.io/releases/v2.81.1/fic-macos-arm64-2.81.1.tar.gz | tar -xz</code>
-            <button type="button" class="copy-btn" data-copy>Copy</button>
-          </div>
-        </div>
-        <div class="trust">
-          <b>Built on seL4 · with</b>
-          <a href="https://www.anu.edu.au/" title="The Australian National University"><img src="images/logos/anu.jpg" alt="The Australian National University"></a>
-          <a href="https://trustworthy.systems/" title="Trustworthy Systems"><img src="images/logos/trustworthy-systems.svg" alt="Trustworthy Systems"></a>
-          <a href="https://skykraft.com.au/" title="Skykraft"><img src="images/logos/skykraft.png" alt="Skykraft"></a>
-          <span class="hw">AMD Kria K26I · NVIDIA Jetson Orin</span>
-        </div>
-      </section>
 
-      <!-- Agent session -->
-      <section id="watch" class="section">
-        <p class="eyebrow">See it work</p>
-        <h2>An agent writes. fic checks.</h2>
-        <p class="section-desc">Asked for a debug tap that would let the Low side read High data, a coding agent adds it. fic rejects it, and the agent backs out rather than relabel the memory. It logs on the High side instead, the checks pass, and only then is the model built.</p>
+      <!-- See it work / Why Fiducia / How it works, as tabs -->
+      <section id="fiducia" class="section" data-tabs style="border-top: 0; padding-top: 28px">
+        <div class="tab-btns">
+          <div role="tablist" aria-label="About Fiducia">
+            <button type="button" class="btn" role="tab" id="tab-watch" aria-controls="watch" aria-selected="true">See it work</button>
+            <button type="button" class="btn" role="tab" id="tab-why" aria-controls="why" aria-selected="false">Why Fiducia</button>
+            <button type="button" class="btn" role="tab" id="tab-how" aria-controls="how" aria-selected="false">Workflow</button>
+            <button type="button" class="btn" role="tab" id="tab-example" aria-controls="example" aria-selected="false">Walk through an example</button>
+          </div>
+        </div>
+
+        <div id="watch" role="tabpanel" aria-labelledby="tab-watch">
+        <h2>An agent writes. fic checks, verifies and runs.</h2>
+        <p class="section-desc">Asked for a debug tap that would let the Low side read High data, a coding agent adds it. fic rejects it, and the agent backs out and logs on the High side instead. Then every build derives the system model from the program itself: <code>fire verify</code> proves the C contracts and checks the model, and <code>fire run</code> boots the image in QEMU, where the frames cross the diode.</p>
         <div class="term">
           <div class="term-head"><i></i><i></i><i></i><span class="title">demo/datadiode</span><button type="button" data-term-replay>Replay</button></div>
           <pre class="term-body" data-term aria-live="off"></pre>
         </div>
-        <p class="term-note">A real Claude Code session (Sonnet 5.5) with fic 2.81.0, the current release, on its <code>demo/datadiode</code>. Prompts and the agent's messages are shortened, and warnings and repeated progress lines are left out; nothing is added.</p>
-      </section>
+        <p class="term-note">A real Claude Code session (Sonnet 5.5) with fic 2.81.3 on its <code>demo/datadiode</code>. Prompts and the agent's messages are shortened; file reads, warnings, repeated lines and two runs that logged to a mistyped path are left out; nothing is added.</p>
+        </div>
 
-      <!-- Why Fiducia -->
-      <section id="why" class="section">
-        <p class="eyebrow">Why Fiducia</p>
+        <div id="why" role="tabpanel" aria-labelledby="tab-why">
         <h2>Security and correctness, built in.</h2>
         <p class="section-desc">Fiducia closes the trust gap between the formally verified seL4 kernel and the applications built on top. It catches entire classes of bugs at compile time that would be invisible at runtime.</p>
 
@@ -156,15 +149,13 @@
           <div class="card">
             <div class="card-icon tint-cyan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7l9 5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></div>
             <h3>Proved Infrastructure</h3>
-            <p>The system runs on seL4 Microkit, a formally verified microkernel. CoreFi's semantics, deadlock freedom and determinism are mechanised in Lean 4, and certified compilation of fic is in progress.</p>
+            <p>The system runs on seL4 Microkit, a formally verified microkernel. <a href="https://arxiv.org/abs/2611.40661">CoreFi</a>'s semantics, deadlock freedom and determinism are mechanised in Lean 4, in the open-source <a href="https://github.com/fiducia-lang/fidus">fidus</a> project, and certified compilation of <a href="https://github.com/fiducia-lang/fic">fic</a> is in progress.</p>
           </div>
         </div>
-      </section>
+        </div>
 
-      <!-- How it works -->
-      <section id="how" class="section">
-        <h2>How it works</h2>
-        <p style="margin: 0 0 8px; font-size: 20px; font-weight: 600">Code, formalise, verify, repair. Then build.</p>
+        <div id="how" role="tabpanel" aria-labelledby="tab-how">
+        <h2>Code, formalise, verify, repair. Then build.</h2>
         <p class="section-desc">Every check that fails produces a counterexample, and the counterexample drives the next repair. Only a system where every check holds is compiled to an image.</p>
 
         <div class="loop3d" data-loop>
@@ -234,10 +225,9 @@
           <div><b>Counterexample, repair &amp; synthesis.</b> <span>A failed check yields a concrete trace, used to fix the code or contract, or synthesise the missing piece.</span></div>
           <div><b>Executable image.</b> <span>What holds is compiled to a bootable seL4 Microkit image.</span></div>
         </div>
-      </section>
+        </div>
 
-      <!-- Example -->
-      <section id="example" class="section">
+        <div id="example" role="tabpanel" aria-labelledby="tab-example">
         <p class="eyebrow">Example</p>
         <h2>A data diode, all the way through.</h2>
         <p style="margin: 0 0 20px; max-width: 680px; color: var(--text-2)">Frames enter on the Low side, cross one forwarding domain, and leave on the High side, never the reverse. These are the files a developer writes; everything else is generated. Pick one to read it.</p>
@@ -1252,32 +1242,12 @@ nic: <span class="k">int</span>;
           <a href="examples/clipboard-guard.html">Clipboard Guard</a>
           <a href="docs/examples/" class="more">More examples &rarr;</a>
         </p>
-      </section>
-
-      <!-- Call to action -->
-      <section class="section">
-        <div class="cta">
-          <h2>Build systems that can't leak.</h2>
-          <p>Write the protocol once, as a Fiducia program. fic checks it on every build, and what holds compiles to seL4.</p>
-          <div class="btns">
-            <a href="docs/manual/installation.html" class="btn btn-primary">Install fic</a>
-            <a href="docs/manual/tutorial.html" class="btn btn-secondary">Read the tutorial</a>
-            <a href="https://github.com/fiducia-lang" class="btn btn-secondary">GitHub</a>
-          </div>
         </div>
       </section>
     </main>
 
     <!-- Sidebar -->
-    <aside aria-label="News" style="padding: 80px 0 56px">
-      <div class="release-card">
-        <div class="mono muted" style="font-size: 12px; margin-bottom: 6px">Current release</div>
-        <div class="ver">fic 2.81.1</div>
-        <div style="font-size: 14px; color: var(--text-2); margin-bottom: 16px">fic + fire · Linux x86-64 · macOS arm64</div>
-        <a href="docs/manual/installation.html" class="btn btn-primary btn-sm">Install</a>
-        <div style="margin-top: 10px; font-size: 14px; text-align: center"><a href="releases/">All releases</a></div>
-      </div>
-
+    <aside aria-label="News" style="padding: 28px 0 56px">
       <h2 style="margin: 0 0 12px; font-size: 20px; letter-spacing: -0.01em">News</h2>
       <div class="chips" style="margin-bottom: 16px">
         <a href="blog/" class="chip active">All</a>
@@ -1286,6 +1256,20 @@ nic: <span class="k">int</span>;
         <a href="blog/?cat=post" class="chip">Posts</a>
       </div>
       <ol class="feed">
+        <li>
+          <span class="meta"><span class="tag tag-post">Post</span>3 Dec 2026</span>
+          <a class="title" href="blog/fic-open-source.html">fic, the Fiducia compiler, is open source</a>
+          <span class="summary">The whole toolchain is public <a href="https://github.com/fiducia-lang/fic">on GitHub</a> under Apache 2.0.</span>
+        </li>
+        <li>
+          <span class="meta"><span class="tag tag-publication">Publication</span>2 Dec 2026</span>
+          <a class="title" href="blog/corefi-arxiv.html">CoreFi is on arXiv, and its Lean 4 proofs are open source</a>
+          <span class="summary">The core calculus behind Fiducia, as <a href="https://arxiv.org/abs/2611.40661">arXiv:2611.40661</a>. Its mechanisation, <a href="https://github.com/fiducia-lang/fidus">fidus</a>, is public.</span>
+        </li>
+        <li>
+          <span class="meta"><span class="tag tag-release">Release</span>1 Dec 2026</span>
+          <a class="title" href="releases/">fic 2.81.3</a>
+        </li>
         <li>
           <span class="meta"><span class="tag tag-release">Release</span>17 Nov 2026</span>
           <a class="title" href="releases/">fic 2.81.1</a>
@@ -1322,6 +1306,15 @@ nic: <span class="k">int</span>;
     </aside>
   </div>
 
+  <!-- Partners -->
+  <section class="container" aria-label="Partners">
+    <div class="trust" style="justify-content: center; margin-top: 24px; padding: 28px 0 0">
+      <b>Partners</b>
+      <a href="https://trustworthy.systems/" title="Trustworthy Systems"><img src="images/logos/trustworthy-systems.svg" alt=""><span style="margin-left: 8px; font-weight: 600; color: #0f172a">Trustworthy Systems</span></a>
+      <a href="https://skykraft.com.au/" title="Skykraft"><img src="images/logos/skykraft.png" alt=""><span style="margin-left: 8px; font-weight: 600; color: #0f172a">Skykraft</span></a>
+    </div>
+  </section>
+
   <footer class="site-footer">
     <div class="container">
       <div class="brand">
@@ -1346,6 +1339,6 @@ nic: <span class="k">int</span>;
       </div>
     </div>
   </footer>
-  <script src="assets/site.js?v=202611170935"></script>
+  <script src="assets/site.js?v=202612032300"></script>
 </body>
 </html>
