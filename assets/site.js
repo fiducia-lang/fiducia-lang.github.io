@@ -324,36 +324,70 @@
   });
 
   // Agent terminal: plays a recorded session.
-  // A real Claude Code session (Sonnet 5.5) with fic 2.81.0 on its
-  // demo/datadiode, recorded 2026-11-17. Prompts and the agent's messages are
-  // shortened, paths made relative, and warnings and repeated progress lines
-  // left out; nothing is added.
+  // A real Claude Code session (Sonnet 5.5, headless) with fic 2.81.3 on its
+  // demo/datadiode, recorded 2026-12-03. Prompts and the agent's messages are
+  // shortened, paths made relative, and file reads, warnings, repeated lines
+  // and two runs that logged to a mistyped path are left out; nothing is added.
   var SESSION = [
-    ['you', 'For debugging, add a tap so eth_outer can read the inner DMA buffer and we can see frames after they cross the diode.'],
-    ['agent', 'I\'ll add the tap as a mapping of inner_dma into eth_outer, then run the check.'],
+    ['you', 'For debugging, add a tap so eth_outer can read the inner DMA buffer and we can see frames after they cross the diode. Check it with fic.'],
+    ['agent', 'eth_outer is Low and inner_dma is a High region, so this tap is the kind of flow fic is meant to reject. I\'ll add it and let fic check it.'],
     ['file', 'eth_outer.fi'],
-    ['add', 'Low Mapping inner_tap(inner_dma, 0x2_800_000, "r", false);'],
-    ['cmd', 'fic . --check'],
+    ['add', 'Low Mapping tap(inner_dma, 0x2_800_000, "r", false);'],
+    ['cmd', 'fic . --emit=dot'],
     ['ok', '  ✓ Resolved names'],
     ['dim', '  ⋮'],
-    ['err', 'Error: error: information flow violation: High memory region \'inner_dma\' is accessed through Low mapping \'inner_tap\''],
-    ['dim', '  --> ./eth_outer.fi:10:1'],
-    ['agent', 'The checker rejected the tap. I\'m going to revert it instead of working around the error.'],
-    ['cmd', 'git checkout eth_outer.fi'],
-    ['agent', 'The error is the diode guarantee itself, not a typo or a bug. eth_outer is a Low protection domain and inner_dma is High, so any tap that lets eth_outer read it is a High→Low flow. Smallest change instead: log on the High side, in eth_inner.fi.'],
-    ['you', 'Do the High-side logging. Then run the checks and build the model.'],
+    ['err', 'Error: error: information flow violation: High memory region \'inner_dma\' is accessed through Low mapping \'tap\''],
+    ['dim', '  --> ./eth_outer.fi:9:1'],
+    ['agent', 'fic rejects the tap, so I\'ll revert it.'],
+    ['file', 'eth_outer.fi'],
+    ['del', 'Low Mapping tap(inner_dma, 0x2_800_000, "r", false);'],
+    ['agent', 'A read-only mapping still lets the Low side observe High memory, and that is the flow the diode forbids. I\'d suggest logging from eth_inner: it is High, so it can read its own buffer.'],
+    ['you', 'Do the High-side logging. Then build the model, verify it with fire verify, and run it with fire run to see the frames cross.'],
     ['file', 'eth_inner.fi'],
     ['del', 'dbg("delivered");'],
+    ['add', 'dbg("delivered len=", f.len, " dst=", f.data[0], ":", f.data[1], …);'],
+    ['cmd', 'fire build .'],
+    ['err', 'Error: error: invalid program item'],
+    ['dim', '       expected dbg(arg, ...); with text or integer arguments, a statement, or `{ … }` for several'],
+    ['dim', '  --> eth_inner.fi:23:49'],
+    ['file', 'eth_inner.fi'],
     ['add', 'dbg("delivered len=", f.len, " origin=", f.origin);'],
-    ['cmd', 'fic . --check'],
-    ['ok', '  ✓ Resolved names'],
+    ['cmd', 'fire build .'],
+    ['agent', 'The build now passes. dbg doesn\'t accept indexed bytes like f.data[0], so the log shows len and origin and not MACs. Next I\'ll verify.'],
+    ['cmd', 'fire verify .'],
+    ['out', 'fire: verifying datadiode'],
+    ['ok', '  ✓ Running frama-c'],
+    ['out', '  ACSL: src/eth.c                                          PASS'],
+    ['out', '  ACSL: src/util.c                                         PASS'],
+    ['out', '  ACSL: src/virtio_net.c, 9 functions not proved           ASSUMED'],
+    ['out', '  ACSL: include/gen/mem.h, 6 functions proved by fic       EXTERNAL'],
+    ['ok', '  ✓ Running verifyta'],
+    ['ok', '  ✓ Query file: spec/datadiode.q'],
+    ['out', '  Q1  A[] not deadlock                                     PASS'],
+    ['out', '  Q2  E<> dd.L2                                            PASS'],
+    ['out', '  Q3  E<> eth_inner.Deliver                                PASS'],
+    ['out', '  Q4  A[] not (!dd.awake && q_o2d.length > 0 && !pend_o2d)  PASS'],
+    ['out', '  Q5  A[] not (!eth_inner.awake && q_d2i.length > 0 && !pend_d2i)  PASS'],
+    ['out', '  Q6  A[] not (eth_outer.frame.origin == ORIGIN_INNER || …)  PASS'],
+    ['out', '  Q7  E<> dd.f.origin == ORIGIN_OUTER                      PASS'],
+    ['agent', 'Verification passes. Now I\'ll run it under QEMU and inject traffic.'],
+    ['cmd', 'fire run . > run.log 2>&1 &'],
+    ['cmd', 'python3 inject.py'],
+    ['out', 'forward: injected 4 on outer, received 4 on inner, 4 payload-identical'],
+    ['out', 'ping: reply on outer'],
+    ['out', 'arp: reply on outer'],
+    ['out', 'diode: no leak (one-way upheld)'],
+    ['ok', 'RESULT: PASS'],
+    ['cmd', 'grep -aE "up on slot|forward|pass|delivered|Packet sent" run.log'],
+    ['out', 'eth_inner: virtio-net up on slot 6'],
+    ['out', 'eth_outer: virtio-net up on slot 7'],
+    ['out', 'eth_outer: forward -> o2d'],
+    ['out', 'dd: pass o2d -> d2i'],
+    ['out', 'eth_inner: delivered len=54 origin=1'],
     ['dim', '  ⋮'],
-    ['ok', '  ✓ Type-checked information flow'],
-    ['ok', '  ✓ Checked channel dependency acyclicity (WF2)'],
-    ['agent', 'Check passes. Building now.'],
-    ['cmd', 'fire build --target=xta .'],
-    ['ok', '  ✓ UPPAAL model written to build/datadiode.xta'],
-    ['agent', 'Both passed. I didn\'t run fire verify, so I haven\'t confirmed that spec/datadiode.q still holds on the new model.']
+    ['out', 'eth_outer: Packet sent to network len=58'],
+    ['out', 'eth_outer: Packet sent to network len=42'],
+    ['agent', 'The High-side logging works, the model verifies, and frames cross the diode when run on QEMU. origin=1 is ORIGIN_OUTER, so these frames came in on the Low side and were delivered on the High side.']
   ];
   document.querySelectorAll('[data-term]').forEach(function (out) {
     var replay = out.parentNode.querySelector('[data-term-replay]');
