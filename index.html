@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/site.css?v=202612031200">
+  <link rel="stylesheet" href="assets/site.css?v=202612031500">
 </head>
 <body>
   <header class="site-header">
@@ -92,21 +92,14 @@
     <main>
 
 
-      <!-- Agent session -->
-      <section id="watch" class="section">
-        <p class="eyebrow">See it work</p>
-        <h2>An agent writes. fic checks.</h2>
-        <p class="section-desc">Asked for a debug tap that would let the Low side read High data, a coding agent adds it. fic rejects it, and the agent backs out rather than relabel the memory. It logs on the High side instead, the checks pass, and only then is the model built.</p>
-        <div class="term">
-          <div class="term-head"><i></i><i></i><i></i><span class="title">demo/datadiode</span><button type="button" data-term-replay>Replay</button></div>
-          <pre class="term-body" data-term aria-live="off"></pre>
+      <!-- Why Fiducia / How it works, as two tabs -->
+      <section id="fiducia" class="section" data-tabs style="border-top: 0; padding-top: 44px">
+        <div class="tabs tabs-lg" role="tablist" aria-label="About Fiducia">
+          <button type="button" role="tab" id="tab-why" aria-controls="why" aria-selected="true">Why Fiducia</button>
+          <button type="button" role="tab" id="tab-how" aria-controls="how" aria-selected="false">How it works</button>
         </div>
-        <p class="term-note">A real Claude Code session (Sonnet 5.5) with fic 2.81.0 on its <code>demo/datadiode</code>. Prompts and the agent's messages are shortened, and warnings and repeated progress lines are left out; nothing is added.</p>
-      </section>
 
-      <!-- Why Fiducia -->
-      <section id="why" class="section">
-        <p class="eyebrow">Why Fiducia</p>
+        <div id="why" role="tabpanel" aria-labelledby="tab-why">
         <h2>Security and correctness, built in.</h2>
         <p class="section-desc">Fiducia closes the trust gap between the formally verified seL4 kernel and the applications built on top. It catches entire classes of bugs at compile time that would be invisible at runtime.</p>
 
@@ -147,12 +140,10 @@
             <p>The system runs on seL4 Microkit, a formally verified microkernel. <a href="https://arxiv.org/abs/2611.40661">CoreFi</a>'s semantics, deadlock freedom and determinism are mechanised in Lean 4, in the open-source <a href="https://github.com/fiducia-lang/fidus">fidus</a> project, and certified compilation of <a href="https://github.com/fiducia-lang/fic">fic</a> is in progress.</p>
           </div>
         </div>
-      </section>
+        </div>
 
-      <!-- How it works -->
-      <section id="how" class="section">
-        <h2>How it works</h2>
-        <p style="margin: 0 0 8px; font-size: 20px; font-weight: 600">Code, formalise, verify, repair. Then build.</p>
+        <div id="how" role="tabpanel" aria-labelledby="tab-how">
+        <h2>Code, formalise, verify, repair. Then build.</h2>
         <p class="section-desc">Every check that fails produces a counterexample, and the counterexample drives the next repair. Only a system where every check holds is compiled to an image.</p>
 
         <div class="loop3d" data-loop>
@@ -222,6 +213,19 @@
           <div><b>Counterexample, repair &amp; synthesis.</b> <span>A failed check yields a concrete trace, used to fix the code or contract, or synthesise the missing piece.</span></div>
           <div><b>Executable image.</b> <span>What holds is compiled to a bootable seL4 Microkit image.</span></div>
         </div>
+        </div>
+      </section>
+
+      <!-- Agent session -->
+      <section id="watch" class="section">
+        <p class="eyebrow">See it work</p>
+        <h2>An agent writes. fic checks.</h2>
+        <p class="section-desc">Asked for a debug tap that would let the Low side read High data, a coding agent adds it. fic rejects it, and the agent backs out rather than relabel the memory. It logs on the High side instead, the checks pass, and only then is the model built.</p>
+        <div class="term">
+          <div class="term-head"><i></i><i></i><i></i><span class="title">demo/datadiode</span><button type="button" data-term-replay>Replay</button></div>
+          <pre class="term-body" data-term aria-live="off"></pre>
+        </div>
+        <p class="term-note">A real Claude Code session (Sonnet 5.5) with fic 2.81.0 on its <code>demo/datadiode</code>. Prompts and the agent's messages are shortened, and warnings and repeated progress lines are left out; nothing is added.</p>
       </section>
 
       <!-- Example -->
@@ -1327,6 +1331,6 @@ nic: <span class="k">int</span>;
       </div>
     </div>
   </footer>
-  <script src="assets/site.js?v=202612031200"></script>
+  <script src="assets/site.js?v=202612031500"></script>
 </body>
 </html>

@@ -216,6 +216,49 @@
     if (initial) select(initial, false);
   });
 
+  // Section tabs: one panel shows at a time; a link to a panel's #id opens its tab.
+  document.querySelectorAll('[data-tabs]').forEach(function (root) {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll(':scope > [role="tablist"] > [role="tab"]'));
+    function select(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+      // A panel that was hidden has no size yet: let what is inside it measure again.
+      window.dispatchEvent(new Event('resize'));
+    }
+    function byHash(hash) {
+      return tabs.filter(function (t) { return '#' + t.getAttribute('aria-controls') === hash; })[0];
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tab, false); });
+      tab.addEventListener('keydown', function (e) {
+        var next = null;
+        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+        if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (e.key === 'Home') next = tabs[0];
+        if (e.key === 'End') next = tabs[tabs.length - 1];
+        if (next) { e.preventDefault(); select(next, true); }
+      });
+    });
+    function open(hash, scroll) {
+      var tab = byHash(hash);
+      if (!tab) return false;
+      select(tab, false);
+      if (scroll) root.scrollIntoView({ block: 'start' });
+      return true;
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (a && open(a.getAttribute('href'), true)) { e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); }
+    });
+    window.addEventListener('hashchange', function () { open(location.hash, true); });
+    if (!open(location.hash, true)) select(tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0], false);
+  });
+
   // Blog filter: chips toggle which feed items show; ?cat=release preselects.
   document.querySelectorAll('[data-filter]').forEach(function (root) {
     var chips = Array.prototype.slice.call(root.querySelectorAll('[data-cat]'));
