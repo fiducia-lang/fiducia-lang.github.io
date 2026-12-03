@@ -218,7 +218,7 @@
 
   // Section tabs: one panel shows at a time; a link to a panel's #id opens its tab.
   document.querySelectorAll('[data-tabs]').forEach(function (root) {
-    var tabs = Array.prototype.slice.call(root.querySelectorAll(':scope > [role="tablist"] > [role="tab"]'));
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tablist"] > [role="tab"]'));
     function select(tab, focus) {
       tabs.forEach(function (t) {
         var on = t === tab;

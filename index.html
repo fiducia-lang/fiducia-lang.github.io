@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/site.css?v=202612031500">
+  <link rel="stylesheet" href="assets/site.css?v=202612031630">
 </head>
 <body>
   <header class="site-header">
@@ -45,7 +45,7 @@
   </section>
 
   <!-- Techniques -->
-  <section class="container hero" style="padding-top: 24px; padding-bottom: 40px">
+  <section class="container hero" style="padding-top: 24px; padding-bottom: 0">
     <ul class="keywords" data-cloud aria-label="Techniques Fiducia uses">
       <li data-ring="agent" data-w="3" class="c-agent">Claude Code</li>
       <li data-ring="agent" data-w="2" class="c-agent">Aristotle</li>
@@ -82,10 +82,6 @@
       <li class="lg-agent"><b>Agents</b> coding and proof agents</li>
       <li class="lg-lang"><b>Language</b> language design and guarantees</li>
     </ul>
-    <div style="display: flex; flex-wrap: wrap; gap: 12px">
-      <a href="#how" class="btn btn-dark">How it works</a>
-      <a href="#example" class="btn btn-secondary">Walk through an example</a>
-    </div>
   </section>
 
   <div class="container with-sidebar">
@@ -93,10 +89,13 @@
 
 
       <!-- Why Fiducia / How it works, as two tabs -->
-      <section id="fiducia" class="section" data-tabs style="border-top: 0; padding-top: 44px">
-        <div class="tabs tabs-lg" role="tablist" aria-label="About Fiducia">
-          <button type="button" role="tab" id="tab-why" aria-controls="why" aria-selected="true">Why Fiducia</button>
-          <button type="button" role="tab" id="tab-how" aria-controls="how" aria-selected="false">How it works</button>
+      <section id="fiducia" class="section" data-tabs style="border-top: 0; padding-top: 56px">
+        <div class="tab-btns">
+          <div role="tablist" aria-label="About Fiducia">
+            <button type="button" class="btn" role="tab" id="tab-why" aria-controls="why" aria-selected="true">Why Fiducia</button>
+            <button type="button" class="btn" role="tab" id="tab-how" aria-controls="how" aria-selected="false">How it works</button>
+          </div>
+          <a href="#example" class="btn btn-secondary">Walk through an example</a>
         </div>
 
         <div id="why" role="tabpanel" aria-labelledby="tab-why">
@@ -1331,6 +1330,6 @@ nic: <span class="k">int</span>;
       </div>
     </div>
   </footer>
-  <script src="assets/site.js?v=202612031500"></script>
+  <script src="assets/site.js?v=202612031630"></script>
 </body>
 </html>
