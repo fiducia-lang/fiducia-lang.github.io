@@ -75,13 +75,13 @@
     });
     var tints = {};
 
-    var W = 0, H = 0, Rx = 0, Ry = 0;
+    var W = 0, H = 0, Rx = 0, Ry = 0, ratio = PLANE.ratio;
     var spin = 0, dragging = false, lastX = 0, visible = true, raf = 0;
 
     // Point on a ring at angle t -> [x, y, depth] in pixels from the stage centre; depth is
     // 0 (back) .. 1 (front). k widens or narrows the ellipse, to jitter dust about the path.
     function point(cfg, t, k) {
-      var A = cfg.a * (k || 1) * Rx, B = A * PLANE.ratio, ro = PLANE.tilt * Math.PI / 180;
+      var A = cfg.a * (k || 1) * Rx, B = A * ratio, ro = PLANE.tilt * Math.PI / 180;
       var x = A * Math.cos(t), y = B * Math.sin(t);
       return [x * Math.cos(ro) - y * Math.sin(ro), x * Math.sin(ro) + y * Math.cos(ro), Math.sin(t) * 0.5 + 0.5];
     }
@@ -89,9 +89,13 @@
     function measure() {
       root.classList.add('is-cloud', 'is-rings');
       W = root.clientWidth;
-      var scale = Math.min(1, Math.max(0.55, W / 960));
-      H = Math.round(Math.min(Math.max(W * 0.6, 340), W > 960 ? 580 : 480));
+      var scale = Math.min(0.85, Math.max(0.55, W / 960));
+      H = Math.round(Math.min(Math.max(W * 0.6, 340), 400));
       Rx = W / 2 - Math.min(78, W * 0.09); Ry = H / 2 - 10;
+      // On a wide stage the rings flatten so the outermost still fits the height.
+      var sn = Math.abs(Math.sin(PLANE.tilt * Math.PI / 180)), cs0 = Math.cos(PLANE.tilt * Math.PI / 180);
+      var room = Ry - 14, lean = Rx * sn;
+      ratio = Math.min(PLANE.ratio, room > lean ? Math.sqrt(room * room - lean * lean) / (Rx * cs0) : 0.2);
       root.style.height = H + 'px';
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       cv.style.width = W + 'px'; cv.style.height = H + 'px';
