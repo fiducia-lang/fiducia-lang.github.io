@@ -94,11 +94,11 @@
         <div class="oneliner" data-oneliner>
           <div class="oneliner-head" role="group" aria-label="Platform">
             <span>install</span>
-            <button type="button" aria-pressed="true" data-cmd="curl -fsSL https://fiducia-lang.github.io/releases/v2.81.1/fic-macos-arm64-2.81.1.tar.gz | tar -xz">macOS arm64</button>
-            <button type="button" aria-pressed="false" data-cmd="curl -fsSL https://fiducia-lang.github.io/releases/v2.81.1/fic-linux-x86-64-2.81.1.tar.gz | tar -xz">Linux x86-64</button>
+            <button type="button" aria-pressed="true" data-cmd="curl -fsSL https://fiducia-lang.github.io/releases/v2.81.3/fic-macos-arm64-2.81.3.tar.gz | tar -xz">macOS arm64</button>
+            <button type="button" aria-pressed="false" data-cmd="curl -fsSL https://fiducia-lang.github.io/releases/v2.81.3/fic-linux-x86-64-2.81.3.tar.gz | tar -xz">Linux x86-64</button>
           </div>
           <div class="oneliner-body">
-            <code data-oneliner-cmd>curl -fsSL https://fiducia-lang.github.io/releases/v2.81.1/fic-macos-arm64-2.81.1.tar.gz | tar -xz</code>
+            <code data-oneliner-cmd>curl -fsSL https://fiducia-lang.github.io/releases/v2.81.3/fic-macos-arm64-2.81.3.tar.gz | tar -xz</code>
             <button type="button" class="copy-btn" data-copy>Copy</button>
           </div>
         </div>
@@ -120,7 +120,7 @@
           <div class="term-head"><i></i><i></i><i></i><span class="title">demo/datadiode</span><button type="button" data-term-replay>Replay</button></div>
           <pre class="term-body" data-term aria-live="off"></pre>
         </div>
-        <p class="term-note">A real Claude Code session (Sonnet 5.5) with fic 2.81.0, the current release, on its <code>demo/datadiode</code>. Prompts and the agent's messages are shortened, and warnings and repeated progress lines are left out; nothing is added.</p>
+        <p class="term-note">A real Claude Code session (Sonnet 5.5) with fic 2.81.0 on its <code>demo/datadiode</code>. Prompts and the agent's messages are shortened, and warnings and repeated progress lines are left out; nothing is added.</p>
       </section>
 
       <!-- Why Fiducia -->
@@ -163,7 +163,7 @@
           <div class="card">
             <div class="card-icon tint-cyan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7l9 5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></div>
             <h3>Proved Infrastructure</h3>
-            <p>The system runs on seL4 Microkit, a formally verified microkernel. <a href="https://arxiv.org/abs/2611.40661">CoreFi</a>'s semantics, deadlock freedom and determinism are mechanised in Lean 4, in the open-source <a href="https://github.com/fiducia-lang/fidus">fidus</a> project, and certified compilation of fic is in progress.</p>
+            <p>The system runs on seL4 Microkit, a formally verified microkernel. <a href="https://arxiv.org/abs/2611.40661">CoreFi</a>'s semantics, deadlock freedom and determinism are mechanised in Lean 4, in the open-source <a href="https://github.com/fiducia-lang/fidus">fidus</a> project, and certified compilation of <a href="https://github.com/fiducia-lang/fic">fic</a> is in progress.</p>
           </div>
         </div>
       </section>
@@ -1269,7 +1269,7 @@ nic: <span class="k">int</span>;
           <div class="btns">
             <a href="docs/manual/installation.html" class="btn btn-primary">Install fic</a>
             <a href="docs/manual/tutorial.html" class="btn btn-secondary">Read the tutorial</a>
-            <a href="https://github.com/fiducia-lang" class="btn btn-secondary">GitHub</a>
+            <a href="https://github.com/fiducia-lang/fic" class="btn btn-secondary">Source on GitHub</a>
           </div>
         </div>
       </section>
@@ -1279,10 +1279,10 @@ nic: <span class="k">int</span>;
     <aside aria-label="News" style="padding: 80px 0 56px">
       <div class="release-card">
         <div class="mono muted" style="font-size: 12px; margin-bottom: 6px">Current release</div>
-        <div class="ver">fic 2.81.1</div>
+        <div class="ver">fic 2.81.3</div>
         <div style="font-size: 14px; color: var(--text-2); margin-bottom: 16px">fic + fire · Linux x86-64 · macOS arm64</div>
         <a href="docs/manual/installation.html" class="btn btn-primary btn-sm">Install</a>
-        <div style="margin-top: 10px; font-size: 14px; text-align: center"><a href="releases/">All releases</a></div>
+        <div style="margin-top: 10px; font-size: 14px; text-align: center"><a href="releases/">All releases</a> · <a href="https://github.com/fiducia-lang/fic">Source</a></div>
       </div>
 
       <h2 style="margin: 0 0 12px; font-size: 20px; letter-spacing: -0.01em">News</h2>
@@ -1294,9 +1294,18 @@ nic: <span class="k">int</span>;
       </div>
       <ol class="feed">
         <li>
+          <span class="meta"><span class="tag tag-post">Post</span>3 Dec 2026</span>
+          <a class="title" href="blog/fic-open-source.html">fic, the Fiducia compiler, is open source</a>
+          <span class="summary">The whole toolchain is public <a href="https://github.com/fiducia-lang/fic">on GitHub</a> under Apache 2.0.</span>
+        </li>
+        <li>
           <span class="meta"><span class="tag tag-publication">Publication</span>2 Dec 2026</span>
           <a class="title" href="blog/corefi-arxiv.html">CoreFi is on arXiv, and its Lean 4 proofs are open source</a>
           <span class="summary">The core calculus behind Fiducia, as <a href="https://arxiv.org/abs/2611.40661">arXiv:2611.40661</a>. Its mechanisation, <a href="https://github.com/fiducia-lang/fidus">fidus</a>, is public.</span>
+        </li>
+        <li>
+          <span class="meta"><span class="tag tag-release">Release</span>1 Dec 2026</span>
+          <a class="title" href="releases/">fic 2.81.3</a>
         </li>
         <li>
           <span class="meta"><span class="tag tag-release">Release</span>17 Nov 2026</span>
