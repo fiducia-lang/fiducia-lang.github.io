@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/site.css?v=202612031800">
+  <link rel="stylesheet" href="assets/site.css?v=202612031900">
 </head>
 <body>
   <header class="site-header">
@@ -95,8 +95,8 @@
             <button type="button" class="btn" role="tab" id="tab-watch" aria-controls="watch" aria-selected="true">See it work</button>
             <button type="button" class="btn" role="tab" id="tab-why" aria-controls="why" aria-selected="false">Why Fiducia</button>
             <button type="button" class="btn" role="tab" id="tab-how" aria-controls="how" aria-selected="false">Workflow</button>
+            <button type="button" class="btn" role="tab" id="tab-example" aria-controls="example" aria-selected="false">Walk through an example</button>
           </div>
-          <a href="#example" class="btn btn-secondary">Walk through an example</a>
         </div>
 
         <div id="watch" role="tabpanel" aria-labelledby="tab-watch">
@@ -224,10 +224,8 @@
           <div><b>Executable image.</b> <span>What holds is compiled to a bootable seL4 Microkit image.</span></div>
         </div>
         </div>
-      </section>
 
-      <!-- Example -->
-      <section id="example" class="section">
+        <div id="example" role="tabpanel" aria-labelledby="tab-example">
         <p class="eyebrow">Example</p>
         <h2>A data diode, all the way through.</h2>
         <p style="margin: 0 0 20px; max-width: 680px; color: var(--text-2)">Frames enter on the Low side, cross one forwarding domain, and leave on the High side, never the reverse. These are the files a developer writes; everything else is generated. Pick one to read it.</p>
@@ -1242,6 +1240,7 @@ nic: <span class="k">int</span>;
           <a href="examples/clipboard-guard.html">Clipboard Guard</a>
           <a href="docs/examples/" class="more">More examples &rarr;</a>
         </p>
+        </div>
       </section>
     </main>
 
@@ -1329,6 +1328,6 @@ nic: <span class="k">int</span>;
       </div>
     </div>
   </footer>
-  <script src="assets/site.js?v=202612031800"></script>
+  <script src="assets/site.js?v=202612031900"></script>
 </body>
 </html>
