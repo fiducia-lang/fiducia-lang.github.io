@@ -89,8 +89,8 @@
     function measure() {
       root.classList.add('is-cloud', 'is-rings');
       W = root.clientWidth;
-      var scale = Math.min(0.8, Math.max(0.55, W / 960));
-      H = Math.round(Math.min(Math.max(W * 0.6, 340), 480));
+      var scale = Math.min(1, Math.max(0.55, W / 960));
+      H = Math.round(Math.min(Math.max(W * 0.6, 340), W > 960 ? 580 : 480));
       Rx = W / 2 - Math.min(78, W * 0.09); Ry = H / 2 - 10;
       root.style.height = H + 'px';
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);

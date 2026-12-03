@@ -173,7 +173,7 @@ pre.code-body {
 
 /* ── Keyword cloud (homepage hero) ── */
 /* Without JS: a centred, wrapped list. site.js lays the words out as a cloud. */
-.keywords { list-style: none; margin: 4px 0 36px; padding: 0; max-width: 860px; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 18px; }
+.keywords { list-style: none; margin: 4px 0 36px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 18px; }
 .keywords li { white-space: nowrap; line-height: 1; color: var(--text-dim); font-weight: 600; }
 .keywords li[data-w="5"] { font-size: 38px; font-weight: 700; letter-spacing: -0.01em; }
 .keywords li[data-w="4"] { font-size: 26px; }
@@ -209,7 +209,7 @@ pre.code-body {
   box-shadow: 0 0 40px rgba(96,165,250,0.12);
 }
 .core-label { position: relative; z-index: 2; padding: 0 0.3em; text-shadow: 0 1px 3px rgba(5,22,50,0.95), 0 0 10px rgba(5,22,50,0.7), 0 0 20px rgba(5,22,50,0.5); }
-.ring-legend { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; max-width: 860px; margin: -14px 0 36px; padding: 0; font-size: 13px; color: var(--text-dim); }
+.ring-legend { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: -14px 0 36px; padding: 0; font-size: 13px; color: var(--text-dim); }
 .ring-legend li { display: inline-flex; align-items: baseline; gap: 7px; }
 .ring-legend li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; align-self: center; flex: none; }
 .ring-legend b { font-weight: 700; }
@@ -313,7 +313,7 @@ main p, main li, aside p, .steps span, .feed .summary {
 /* Hero: a soft glow and a faint grid behind the vision. */
 .hero { position: relative; isolation: isolate; }
 .hero::before {
-  content: ""; position: absolute; inset: -40px -24px 0; z-index: -1; pointer-events: none;
+  content: ""; position: absolute; inset: -40px 0 0; z-index: -1; pointer-events: none;
   background:
     radial-gradient(600px 280px at 30% 30%, rgba(96,165,250,0.16), transparent 70%),
     radial-gradient(420px 220px at 75% 55%, rgba(167,139,250,0.10), transparent 70%),

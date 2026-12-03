@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/site.css?v=202611170935">
+  <link rel="stylesheet" href="assets/site.css?v=202612031200">
 </head>
 <body>
   <header class="site-header">
@@ -44,52 +44,53 @@
     <p class="lead" style="margin: 0; max-width: 980px"><strong style="color: var(--text)">A language</strong> that orchestrates communication and computation in embedded systems on seL4, and <strong style="color: var(--text); white-space: nowrap">a toolchain</strong> where the program is the model: every build also autoformalises and verifies a system model.</p>
   </section>
 
+  <!-- Techniques -->
+  <section class="container hero" style="padding-top: 24px; padding-bottom: 40px">
+    <ul class="keywords" data-cloud aria-label="Techniques Fiducia uses">
+      <li data-ring="agent" data-w="3" class="c-agent">Claude Code</li>
+      <li data-ring="agent" data-w="2" class="c-agent">Aristotle</li>
+      <li data-ring="agent" data-w="2" class="c-agent">Codex</li>
+      <li data-ring="agent" data-w="2" class="c-agent">AlphaProof</li>
+      <li data-ring="agent" data-w="2" class="c-agent">Cursor</li>
+      <li data-ring="atp" data-w="4" class="c-atp">Model checking</li>
+      <li data-ring="itp" data-w="4" class="c-itp">ITP</li>
+      <li data-ring="atp" data-w="3" class="c-atp">Design by contract</li>
+      <li data-ring="core" data-w="5" class="c-blue">Continuous verification</li>
+      <li data-ring="language" data-w="3" class="c-lang">Info-flow types</li>
+      <li data-ring="agent" data-w="3" class="c-agent">Autoformalisation</li>
+      <li data-ring="language" data-w="3" class="c-lang">Deadlock freedom</li>
+      <li data-ring="itp" data-w="3" class="c-itp">seL4</li>
+      <li data-ring="itp" data-w="3" class="c-itp">CakeML</li>
+      <li data-ring="language" data-w="2" class="c-lang">Determinism</li>
+      <li data-ring="language" data-w="3" class="c-lang">Orchestration</li>
+      <li data-ring="agent" data-w="3" class="c-agent">Program repair</li>
+      <li data-ring="language" data-w="2" class="c-lang">Process algebra</li>
+      <li data-ring="language" data-w="2" class="c-lang">CoreFi</li>
+      <li data-ring="atp" data-w="1" class="c-atp">UPPAAL</li>
+      <li data-ring="atp" data-w="2" class="c-atp">Kani</li>
+      <li data-ring="itp" data-w="2" class="c-itp">Aeneas</li>
+      <li data-ring="itp" data-w="1" class="c-itp">Lean 4</li>
+      <li data-ring="atp" data-w="1" class="c-atp">Frama-C</li>
+      <li data-ring="atp" data-w="1" class="c-atp">Viper</li>
+      <li data-ring="language" data-w="1" class="c-lang">Pancake</li>
+      <li data-ring="language" data-w="1" class="c-lang">Rust</li>
+      <li data-ring="language" data-w="3" class="c-lang">C</li>
+    </ul>
+    <ul class="ring-legend" aria-label="What the rings mean">
+      <li class="lg-itp"><b>ITP</b> interactive theorem proving</li>
+      <li class="lg-atp"><b>ATP</b> automated proving, model checking and tools</li>
+      <li class="lg-agent"><b>Agents</b> coding and proof agents</li>
+      <li class="lg-lang"><b>Language</b> language design and guarantees</li>
+    </ul>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px">
+      <a href="#how" class="btn btn-dark">How it works</a>
+      <a href="#example" class="btn btn-secondary">Walk through an example</a>
+    </div>
+  </section>
+
   <div class="container with-sidebar">
     <main>
 
-      <!-- Techniques -->
-      <section class="hero" style="padding: 24px 0 56px">
-        <ul class="keywords" data-cloud aria-label="Techniques Fiducia uses">
-          <li data-ring="agent" data-w="3" class="c-agent">Claude Code</li>
-          <li data-ring="agent" data-w="2" class="c-agent">Aristotle</li>
-          <li data-ring="agent" data-w="2" class="c-agent">Codex</li>
-          <li data-ring="agent" data-w="2" class="c-agent">AlphaProof</li>
-          <li data-ring="agent" data-w="2" class="c-agent">Cursor</li>
-          <li data-ring="atp" data-w="4" class="c-atp">Model checking</li>
-          <li data-ring="itp" data-w="4" class="c-itp">ITP</li>
-          <li data-ring="atp" data-w="3" class="c-atp">Design by contract</li>
-          <li data-ring="core" data-w="5" class="c-blue">Continuous verification</li>
-          <li data-ring="language" data-w="3" class="c-lang">Info-flow types</li>
-          <li data-ring="agent" data-w="3" class="c-agent">Autoformalisation</li>
-          <li data-ring="language" data-w="3" class="c-lang">Deadlock freedom</li>
-          <li data-ring="itp" data-w="3" class="c-itp">seL4</li>
-          <li data-ring="itp" data-w="3" class="c-itp">CakeML</li>
-          <li data-ring="language" data-w="2" class="c-lang">Determinism</li>
-          <li data-ring="language" data-w="3" class="c-lang">Orchestration</li>
-          <li data-ring="agent" data-w="3" class="c-agent">Program repair</li>
-          <li data-ring="language" data-w="2" class="c-lang">Process algebra</li>
-          <li data-ring="language" data-w="2" class="c-lang">CoreFi</li>
-          <li data-ring="atp" data-w="1" class="c-atp">UPPAAL</li>
-          <li data-ring="atp" data-w="2" class="c-atp">Kani</li>
-          <li data-ring="itp" data-w="2" class="c-itp">Aeneas</li>
-          <li data-ring="itp" data-w="1" class="c-itp">Lean 4</li>
-          <li data-ring="atp" data-w="1" class="c-atp">Frama-C</li>
-          <li data-ring="atp" data-w="1" class="c-atp">Viper</li>
-          <li data-ring="language" data-w="1" class="c-lang">Pancake</li>
-          <li data-ring="language" data-w="1" class="c-lang">Rust</li>
-          <li data-ring="language" data-w="3" class="c-lang">C</li>
-        </ul>
-        <ul class="ring-legend" aria-label="What the rings mean">
-          <li class="lg-itp"><b>ITP</b> interactive theorem proving</li>
-          <li class="lg-atp"><b>ATP</b> automated proving, model checking and tools</li>
-          <li class="lg-agent"><b>Agents</b> coding and proof agents</li>
-          <li class="lg-lang"><b>Language</b> language design and guarantees</li>
-        </ul>
-        <div style="display: flex; flex-wrap: wrap; gap: 12px">
-          <a href="#how" class="btn btn-dark">How it works</a>
-          <a href="#example" class="btn btn-secondary">Walk through an example</a>
-        </div>
-      </section>
 
       <!-- Agent session -->
       <section id="watch" class="section">
@@ -1256,7 +1257,7 @@ nic: <span class="k">int</span>;
     </main>
 
     <!-- Sidebar -->
-    <aside aria-label="News" style="padding: 48px 0 56px">
+    <aside aria-label="News" style="padding: 56px 0 56px">
       <div class="release-card">
         <div class="mono muted" style="font-size: 12px; margin-bottom: 6px">Current release</div>
         <div class="ver">fic 2.81.3</div>
@@ -1347,6 +1348,6 @@ nic: <span class="k">int</span>;
       </div>
     </div>
   </footer>
-  <script src="assets/site.js?v=202611170935"></script>
+  <script src="assets/site.js?v=202612031200"></script>
 </body>
 </html>
