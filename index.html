@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/site.css?v=202612032000">
+  <link rel="stylesheet" href="assets/site.css?v=202612032100">
 </head>
 <body>
   <header class="site-header">
@@ -44,57 +44,87 @@
     <p class="lead" style="margin: 0; max-width: 980px"><strong style="color: var(--text)">A language</strong> that orchestrates communication and computation in embedded systems on seL4, and <strong style="color: var(--text); white-space: nowrap">a toolchain</strong> where the program is the model: every build also autoformalises and verifies a system model.</p>
   </section>
 
-  <!-- Techniques -->
+  <!-- The workflow: code, formalise, verify, repair, build -->
   <section class="container hero" style="padding-top: 24px; padding-bottom: 0">
-    <ul class="keywords" data-cloud aria-label="Techniques Fiducia uses">
-      <li data-ring="agent" data-w="3" class="c-agent">Claude Code</li>
-      <li data-ring="agent" data-w="2" class="c-agent">Aristotle</li>
-      <li data-ring="agent" data-w="2" class="c-agent">Codex</li>
-      <li data-ring="agent" data-w="2" class="c-agent">AlphaProof</li>
-      <li data-ring="agent" data-w="2" class="c-agent">Cursor</li>
-      <li data-ring="atp" data-w="4" class="c-atp">Model checking</li>
-      <li data-ring="itp" data-w="4" class="c-itp">ITP</li>
-      <li data-ring="atp" data-w="3" class="c-atp">Design by contract</li>
-      <li data-ring="core" data-w="5" class="c-blue">Continuous verification</li>
-      <li data-ring="language" data-w="3" class="c-lang">Info-flow types</li>
-      <li data-ring="agent" data-w="3" class="c-agent">Autoformalisation</li>
-      <li data-ring="language" data-w="3" class="c-lang">Deadlock freedom</li>
-      <li data-ring="itp" data-w="3" class="c-itp">seL4</li>
-      <li data-ring="itp" data-w="3" class="c-itp">CakeML</li>
-      <li data-ring="language" data-w="2" class="c-lang">Determinism</li>
-      <li data-ring="language" data-w="3" class="c-lang">Orchestration</li>
-      <li data-ring="agent" data-w="3" class="c-agent">Program repair</li>
-      <li data-ring="language" data-w="2" class="c-lang">Process algebra</li>
-      <li data-ring="language" data-w="2" class="c-lang">CoreFi</li>
-      <li data-ring="atp" data-w="1" class="c-atp">UPPAAL</li>
-      <li data-ring="atp" data-w="2" class="c-atp">Kani</li>
-      <li data-ring="itp" data-w="2" class="c-itp">Aeneas</li>
-      <li data-ring="itp" data-w="1" class="c-itp">Lean 4</li>
-      <li data-ring="atp" data-w="1" class="c-atp">Frama-C</li>
-      <li data-ring="atp" data-w="1" class="c-atp">Viper</li>
-      <li data-ring="language" data-w="1" class="c-lang">Pancake</li>
-      <li data-ring="language" data-w="1" class="c-lang">Rust</li>
-      <li data-ring="language" data-w="3" class="c-lang">C</li>
-    </ul>
-    <ul class="ring-legend" aria-label="What the rings mean">
-      <li class="lg-itp"><b>ITP</b> interactive theorem proving</li>
-      <li class="lg-atp"><b>ATP</b> automated proving, model checking and tools</li>
-      <li class="lg-agent"><b>Agents</b> coding and proof agents</li>
-      <li class="lg-lang"><b>Language</b> language design and guarantees</li>
-    </ul>
+    <div class="loop3d loop-hero" data-loop>
+      <div class="loop-wrap" data-loop-wrap>
+        <div class="loop-stage" data-loop-stage role="img" aria-label="The Fiducia workflow: code and contract, autoformalisation, code verification and system verification. A failed check gives a counterexample, which drives repair and synthesis back to the code. When every check holds, the system is compiled to an executable seL4 image.">
+          <div class="loop-board" data-loop-board>
+            <svg class="loop-lines" viewBox="0 0 824 496" aria-hidden="true">
+              <defs>
+                <marker id="ah-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#94a3b8"/></marker>
+                <marker id="ah-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#fb7185"/></marker>
+                <marker id="ah-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#60a5fa"/></marker>
+              </defs>
+              <rect x="8" y="8" width="808" height="304" rx="12" fill="#0d1220"/>
+              <g fill="none" stroke-width="2">
+                <path d="M224 72H306" stroke="#94a3b8" marker-end="url(#ah-grey)"/>
+                <path d="M512 72H594" stroke="#94a3b8" marker-end="url(#ah-grey)"/>
+                <path d="M700 120V194" stroke="#94a3b8" marker-end="url(#ah-grey)"/>
+                <path d="M600 248H518" stroke="#fb7185" marker-end="url(#ah-rose)"/>
+                <path d="M312 248H230" stroke="#fb7185" marker-end="url(#ah-rose)"/>
+                <path d="M124 200V126" stroke="#fb7185" marker-end="url(#ah-rose)"/>
+                <path d="M700 296V370" stroke="#60a5fa" marker-end="url(#ah-blue)"/>
+              </g>
+              <g font-family="IBM Plex Sans, sans-serif" font-size="13">
+                <text x="714" y="162" fill="#94a3b8">proved</text>
+                <text x="556" y="236" text-anchor="middle" fill="#fb7185">fails</text>
+                <text x="138" y="162" fill="#fb7185">repaired</text>
+                <text x="714" y="338" fill="#60a5fa">holds</text>
+              </g>
+              <g font-family="IBM Plex Mono, monospace" font-size="12" fill="#94a3b8">
+                <text x="24" y="340">verification loop: repeats until every check holds</text>
+                <text x="576" y="428" text-anchor="end">fire build · fire run</text>
+              </g>
+            </svg>
+          <button type="button" class="loop-card " data-step="1" style="left:24px;top:24px"><b>1 · Code + contract</b><span>.fis · .fi · C/Pancake</span></button>
+          <button type="button" class="loop-card " data-step="2" style="left:312px;top:24px"><b>2 · Autoformalisation</b><span>program → system model</span></button>
+          <button type="button" class="loop-card " data-step="3" style="left:600px;top:24px"><b>3 · Code verification</b><span>Frama-C or Viper</span></button>
+          <button type="button" class="loop-card " data-step="4" style="left:600px;top:200px"><b>4 · System verification</b><span>info-flow types · UPPAAL</span></button>
+          <button type="button" class="loop-card fail" data-step="5" style="left:312px;top:200px"><b>5 · Counterexample</b><span>the trace that breaks it</span></button>
+          <button type="button" class="loop-card fail" data-step="6" style="left:24px;top:200px"><b>6 · Repair &amp; synthesis</b><span>fix code or contract</span></button>
+          <button type="button" class="loop-card image" data-step="7" style="left:600px;top:376px"><b>7 · Executable image</b><span>QEMU or real board</span></button>
+            <div class="loop-dot" data-loop-dot aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <div class="loop-bar">
+        <span class="loop-lap" data-loop-lap></span>
+        <button type="button" class="loop-toggle" data-loop-toggle>Pause</button>
+      </div>
+      <div class="loop-detail" data-loop-detail aria-live="polite">
+        <div class="loop-detail-text">
+          <p class="loop-detail-kicker" data-loop-kicker></p>
+          <h3 data-loop-title></h3>
+          <p data-loop-text></p>
+        </div>
+        <figure class="loop-detail-code">
+          <pre data-loop-code></pre>
+          <figcaption data-loop-cap></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="steps loop-fallback">
+      <div><b>Code + contract.</b> <span>The system in <code>.fis</code>, each protection domain in <code>.fi</code>, computation in C or Pancake under ACSL or Viper contracts.</span></div>
+      <div><b>Autoformalisation.</b> <span>fic derives a UPPAAL model of the whole system from the program itself, so the model and the image come from the same source.</span></div>
+      <div><b>Code verification.</b> <span>Each call into foreign code carries a contract on its implementation, proved with Frama-C or Viper.</span></div>
+      <div><b>System verification.</b> <span><code>fic</code> checks information flow and channels; the UPPAAL model checker checks the generated model.</span></div>
+      <div><b>Counterexample, repair &amp; synthesis.</b> <span>A failed check yields a concrete trace, used to fix the code or contract, or synthesise the missing piece.</span></div>
+      <div><b>Executable image.</b> <span>What holds is compiled to a bootable seL4 Microkit image.</span></div>
+    </div>
   </section>
 
   <div class="container with-sidebar">
     <main>
 
 
-      <!-- See it work / Why Fiducia / How it works, as tabs -->
+      <!-- See it work / Why Fiducia / the example, as tabs -->
       <section id="fiducia" class="section" data-tabs style="border-top: 0; padding-top: 28px">
         <div class="tab-btns">
           <div role="tablist" aria-label="About Fiducia">
             <button type="button" class="btn" role="tab" id="tab-watch" aria-controls="watch" aria-selected="true">See it work</button>
             <button type="button" class="btn" role="tab" id="tab-why" aria-controls="why" aria-selected="false">Why Fiducia</button>
-            <button type="button" class="btn" role="tab" id="tab-how" aria-controls="how" aria-selected="false">Workflow</button>
             <button type="button" class="btn" role="tab" id="tab-example" aria-controls="example" aria-selected="false">Walk through an example</button>
           </div>
         </div>
@@ -149,79 +179,6 @@
             <h3>Proved Infrastructure</h3>
             <p>The system runs on seL4 Microkit, a formally verified microkernel. <a href="https://arxiv.org/abs/2611.40661">CoreFi</a>'s semantics, deadlock freedom and determinism are mechanised in Lean 4, in the open-source <a href="https://github.com/fiducia-lang/fidus">fidus</a> project, and certified compilation of <a href="https://github.com/fiducia-lang/fic">fic</a> is in progress.</p>
           </div>
-        </div>
-        </div>
-
-        <div id="how" role="tabpanel" aria-labelledby="tab-how">
-        <h2>Code, formalise, verify, repair. Then build.</h2>
-        <p class="section-desc">Every check that fails produces a counterexample, and the counterexample drives the next repair. Only a system where every check holds is compiled to an image.</p>
-
-        <div class="loop3d" data-loop>
-          <div class="loop-wrap" data-loop-wrap>
-            <div class="loop-stage" data-loop-stage role="img" aria-label="The Fiducia workflow: code and contract, autoformalisation, code verification and system verification. A failed check gives a counterexample, which drives repair and synthesis back to the code. When every check holds, the system is compiled to an executable seL4 image.">
-              <div class="loop-board" data-loop-board>
-                <svg class="loop-lines" viewBox="0 0 824 496" aria-hidden="true">
-                  <defs>
-                    <marker id="ah-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#94a3b8"/></marker>
-                    <marker id="ah-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#fb7185"/></marker>
-                    <marker id="ah-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#60a5fa"/></marker>
-                  </defs>
-                  <rect x="8" y="8" width="808" height="304" rx="12" fill="#0d1220"/>
-                  <g fill="none" stroke-width="2">
-                    <path d="M224 72H306" stroke="#94a3b8" marker-end="url(#ah-grey)"/>
-                    <path d="M512 72H594" stroke="#94a3b8" marker-end="url(#ah-grey)"/>
-                    <path d="M700 120V194" stroke="#94a3b8" marker-end="url(#ah-grey)"/>
-                    <path d="M600 248H518" stroke="#fb7185" marker-end="url(#ah-rose)"/>
-                    <path d="M312 248H230" stroke="#fb7185" marker-end="url(#ah-rose)"/>
-                    <path d="M124 200V126" stroke="#fb7185" marker-end="url(#ah-rose)"/>
-                    <path d="M700 296V370" stroke="#60a5fa" marker-end="url(#ah-blue)"/>
-                  </g>
-                  <g font-family="IBM Plex Sans, sans-serif" font-size="13">
-                    <text x="714" y="162" fill="#94a3b8">proved</text>
-                    <text x="556" y="236" text-anchor="middle" fill="#fb7185">fails</text>
-                    <text x="138" y="162" fill="#fb7185">repaired</text>
-                    <text x="714" y="338" fill="#60a5fa">holds</text>
-                  </g>
-                  <g font-family="IBM Plex Mono, monospace" font-size="12" fill="#94a3b8">
-                    <text x="24" y="340">verification loop: repeats until every check holds</text>
-                    <text x="576" y="428" text-anchor="end">fire build · fire run</text>
-                  </g>
-                </svg>
-              <button type="button" class="loop-card " data-step="1" style="left:24px;top:24px"><b>1 · Code + contract</b><span>.fis · .fi · C/Pancake</span></button>
-              <button type="button" class="loop-card " data-step="2" style="left:312px;top:24px"><b>2 · Autoformalisation</b><span>program → system model</span></button>
-              <button type="button" class="loop-card " data-step="3" style="left:600px;top:24px"><b>3 · Code verification</b><span>Frama-C or Viper</span></button>
-              <button type="button" class="loop-card " data-step="4" style="left:600px;top:200px"><b>4 · System verification</b><span>info-flow types · UPPAAL</span></button>
-              <button type="button" class="loop-card fail" data-step="5" style="left:312px;top:200px"><b>5 · Counterexample</b><span>the trace that breaks it</span></button>
-              <button type="button" class="loop-card fail" data-step="6" style="left:24px;top:200px"><b>6 · Repair &amp; synthesis</b><span>fix code or contract</span></button>
-              <button type="button" class="loop-card image" data-step="7" style="left:600px;top:376px"><b>7 · Executable image</b><span>QEMU or real board</span></button>
-                <div class="loop-dot" data-loop-dot aria-hidden="true"></div>
-              </div>
-            </div>
-          </div>
-          <div class="loop-bar">
-            <span class="loop-lap" data-loop-lap></span>
-            <button type="button" class="loop-toggle" data-loop-toggle>Pause</button>
-          </div>
-          <div class="loop-detail" data-loop-detail aria-live="polite">
-            <div class="loop-detail-text">
-              <p class="loop-detail-kicker" data-loop-kicker></p>
-              <h3 data-loop-title></h3>
-              <p data-loop-text></p>
-            </div>
-            <figure class="loop-detail-code">
-              <pre data-loop-code></pre>
-              <figcaption data-loop-cap></figcaption>
-            </figure>
-          </div>
-        </div>
-
-        <div class="steps loop-fallback">
-          <div><b>Code + contract.</b> <span>The system in <code>.fis</code>, each protection domain in <code>.fi</code>, computation in C or Pancake under ACSL or Viper contracts.</span></div>
-          <div><b>Autoformalisation.</b> <span>fic derives a UPPAAL model of the whole system from the program itself, so the model and the image come from the same source.</span></div>
-          <div><b>Code verification.</b> <span>Each call into foreign code carries a contract on its implementation, proved with Frama-C or Viper.</span></div>
-          <div><b>System verification.</b> <span><code>fic</code> checks information flow and channels; the UPPAAL model checker checks the generated model.</span></div>
-          <div><b>Counterexample, repair &amp; synthesis.</b> <span>A failed check yields a concrete trace, used to fix the code or contract, or synthesise the missing piece.</span></div>
-          <div><b>Executable image.</b> <span>What holds is compiled to a bootable seL4 Microkit image.</span></div>
         </div>
         </div>
 
@@ -1328,6 +1285,6 @@ nic: <span class="k">int</span>;
       </div>
     </div>
   </footer>
-  <script src="assets/site.js?v=202612032000"></script>
+  <script src="assets/site.js?v=202612032100"></script>
 </body>
 </html>
