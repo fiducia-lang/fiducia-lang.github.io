@@ -13,6 +13,7 @@ footer (update them together):
 | `blog/` | Blog index (Publication / Post) and posts |
 | `docs/` | Docs landing page; `docs/examples/`, `docs/publications/` |
 | `about/` | People, supporters, contact |
+| `talks/` | Talk slides, one folder per talk; each is a standalone page with its own styles, no site header or footer |
 | `examples/*.html` | The nine security-pattern pages, listed under Docs › Examples |
 
 Written by fic CI, do not edit by hand: `docs/manual/`, `docs/lang-spec/`,
